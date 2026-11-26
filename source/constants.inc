@@ -103,6 +103,12 @@ TILE_WALL         = 1
 TILE_WALKABLE     = 2
 TILE_START_FINISH = 3
 
+; =============================
+; Player
+; =============================
+PLAYER_HIT_SIZE = 8;
+PLAYER_SPRITE_OFFSET_X = 0;
+PLAYER_SPRITESPRITE_OFFSET_Y = 0;
 
 ; =============================
 ; Sprite / OAM

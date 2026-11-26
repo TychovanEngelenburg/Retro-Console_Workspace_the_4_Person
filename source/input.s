@@ -27,11 +27,14 @@ INPUT_S = 1
         and #BUTTON_LEFT
         beq LEFT_NOT_PRESSED   ; if left == 0
             lda rectAX ; get the current X position
-            ; cmp #0 ; bounding check with the screen on the left
-            ; beq LEFT_NOT_PRESSED ; if on the left of the screen, skip to the next input check
             sec ; set the carry flag, for substraction
             sbc #1 ; move 1 to the left
-            ; Here wall check
+            sta lvl_move_x ; Store the desired new position in the right variable
+            lda rectAY
+            sta lvl_move_y ; The y position is unchanged here, we just load it in the right variable.
+            jsr is_position_walkable ; Do position check
+            beq LEFT_NOT_PRESSED ; The zero flag is set, meaing movement is blocked, move on
+            lda lvl_move_x ; Bring the wanted position back
             sta rectAX ; store the new position
 
 
@@ -40,11 +43,14 @@ INPUT_S = 1
             and #BUTTON_RIGHT
             beq RIGHT_NOT_PRESSED
                 lda rectAX ; get current x position
-                ; cmp #SCREEN_WIDTH ; check if position is at the right screen boundary
-                ; beq RIGHT_NOT_PRESSED ; if its against the wall, skip to the next input
                 clc ; clear carry for addition
                 adc #1 ; add one to the accumulator
-                ; Here wall check
+                sta lvl_move_x ; Store the desired new position in the right variable
+                lda rectAY
+                sta lvl_move_y ; The y position is unchanged here, we just load it in
+                jsr is_position_walkable ; Do position check
+                beq RIGHT_NOT_PRESSED ; The zero flag is set, meaing movement is blocked, move on
+                lda lvl_move_x ; Bring the wanted position back
                 sta rectAX ; store the new position
         
         RIGHT_NOT_PRESSED:
@@ -52,11 +58,14 @@ INPUT_S = 1
             and #BUTTON_UP
             beq UP_NOT_PRESSED
                 lda rectAY ; get current y position
-                ; cmp #0 ; check if position is at the top of the screen
-                ; beq UP_NOT_PRESSED ; move on if it is at the top of the screen
                 sec ; set carry flag for substraction
                 sbc #1 ; move 1 up
-                ; Here wall check
+                sta lvl_move_y ; Store the desired new position in the right variable
+                lda rectAX
+                sta lvl_move_x ; The x position is unchanged here, we just load it in
+                jsr is_position_walkable ; Do position check
+                beq UP_NOT_PRESSED ; The zero flag is set, meaning movement is blocked, move on
+                lda lvl_move_y ; Bring the wanted position back
                 sta rectAY ; store the new position
 
         UP_NOT_PRESSED:
@@ -66,11 +75,14 @@ INPUT_S = 1
             and #BUTTON_DOWN
             beq RETURN
                 lda rectAY ; get current y position
-                ; cmp #SCREEN_HEIGHT ; check if position is at the bottom of the screen
-                ; beq RETURN ; continue with the main loop if it is
                 clc ; clear the carry flag for addition
                 adc #1 ; add 1 to the accumulator
-                ; Here wall check
+                sta lvl_move_y ; Store the desired new position in the right variable
+                lda rectAX
+                sta lvl_move_x ; The x position is unchanged here, we just load it in
+                jsr is_position_walkable ; Do position check
+                beq RETURN ; The zero flag is set, meaning movement is blocked, move on
+                lda lvl_move_y ; Bring the wanted position back
                 sta rectAY ; store the new position
 
         RETURN:
