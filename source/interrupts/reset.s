@@ -74,6 +74,16 @@ RESET_S = 1
 
     LOAD_LEVEL level1
 
+    ; Initiate Game State
+    lda #3
+    sta player_lives
+    
+    lda #1
+    sta current_level
+
+    lda #0
+    sta game_state
+    
     jsr ppu_enable  ; Turn the PPU back on
     
     ;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -84,6 +94,19 @@ RESET_S = 1
     sta rectAY
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     
+
+    ; TODO: MOVE ENEMY INITIALZING CODE ELSEWHERE
+    ; ==========================================
+    ; Initialize enemies for Level 1
+    ; ==========================================
+    ;Load Level 1 Enemy Definitions
+    lda #<Level1Enemies
+    sta enemy_data_ptr
+
+    lda #>Level1Enemies
+    sta enemy_data_ptr+1
+    jsr LoadEnemies
+    ;;;;;;;;;;;;;;;;;
     jmp MainLoop ; Automatically flows into forever
   .endproc
 

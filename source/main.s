@@ -30,7 +30,12 @@ MAIN_S = 1
 .include "ppu.s"
 .include "input.s"
 
+.include "enemies/enemy_loader.s"
+.include "enemies/enemy_update.s"
+.include "enemies/enemy_collision.s"
+.include "collision/rectangle_rectangle.s"
 
+.include "gameplay/gameplay.s"
 
 ; ==========================================
 ; MAIN GAME LOOP
@@ -49,18 +54,30 @@ MAIN_S = 1
         lda #0
         sta ppu_frame_ready
 
-        ; Prepare the OAM buffer.
-        jsr ppu_clear_oam
-
-        ; Draw player sprite
-        DRAW_SPRITE rectAX, rectAY, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
-
-        ; Draw test sprites
-        DRAW_SPRITE #160, #100, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
-        DRAW_SPRITE #140, #140, #SPRITE_SMILEY, #(SPRITE_PALETTE_3)
+        ; ONLY update if the game is playing
+        lda game_state
+        bne @SkipUpdates
 
         jsr read_input ; read controller input and change sprite position accordingly
+        jsr UpdateEnemies   ; Update all enemies
+        jsr UpdateGameplay  ; Updates Gameplay logic
+
+    @SkipUpdates:
+        ; Prepare the OAM buffer.
+        jsr ppu_clear_oam
         
+        ; Draw player
+        DRAW_SPRITE rectAX, rectAY, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
+
+        ; Draw enemy 0 (horizontal movement)
+        DRAW_SPRITE enemy_x, enemy_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
+
+        ; Draw enemy 1 (vertical movement)
+        DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
+
+        ; Draw enemy 3 (circular movement)
+        DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
+
         jmp MainLoop
     .endproc
 
