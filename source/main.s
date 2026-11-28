@@ -41,6 +41,7 @@ MAIN_S = 1
 
 .segment "RODATA"
     .include "resources/audio/testSong.s"
+    .include "resources/audio/testEffect.s"
 ; endsegment "RODATA"
 
 ; ==========================================

@@ -90,6 +90,11 @@ RESET_S = 1
     lda #1 ; 1 = NTSC
     jsr famistudio_init
 
+    ; Initialize sound effects
+    ldx #<sounds
+    ldy #>sounds
+    jsr famistudio_sfx_init
+
     ; Playing a song
     lda #0 ; Reset the accumulator
     jsr famistudio_music_play

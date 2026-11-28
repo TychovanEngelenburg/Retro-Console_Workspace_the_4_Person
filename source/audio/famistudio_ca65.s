@@ -143,14 +143,14 @@
 FAMISTUDIO_CFG_NTSC_SUPPORT  = 1
 
 ; Support for sound effects playback + number of SFX that can play at once.
-; FAMISTUDIO_CFG_SFX_SUPPORT   = 1
-; FAMISTUDIO_CFG_SFX_STREAMS   = 2
+FAMISTUDIO_CFG_SFX_SUPPORT   = 1
+FAMISTUDIO_CFG_SFX_STREAMS   = 2
 
 ; Blaarg's smooth vibrato technique. Eliminates phase resets ("pops") on square channels. 
 ; FAMISTUDIO_CFG_SMOOTH_VIBRATO = 1
 
 ; Enables DPCM playback support.
-FAMISTUDIO_CFG_DPCM_SUPPORT   = 1
+; FAMISTUDIO_CFG_DPCM_SUPPORT   = 1
 
 ; Must be enabled if you are calling sound effects from a different thread than the sound engine update.
 FAMISTUDIO_CFG_THREAD         = 1
@@ -185,7 +185,7 @@ FAMISTUDIO_USE_VOLUME_TRACK      = 1
 
 ; Must be enabled if any song uses slides on the volume track. Volume track must be enabled too.
 ; More information at: https://famistudio.org/doc/pianoroll/#editing-volume-tracks-effects
-; FAMISTUDIO_USE_VOLUME_SLIDES     = 1
+FAMISTUDIO_USE_VOLUME_SLIDES     = 1
 
 ; Must be enabled if any song uses the pitch track. The pitch track allows manipulating the pitch at the track level
 ; independently from instruments.
@@ -198,7 +198,7 @@ FAMISTUDIO_USE_SLIDE_NOTES       = 1
 
 ; Must be enabled if any song uses slide notes on the noise channel too. 
 ; More information at: https://famistudio.org/doc/pianoroll/#slide-notes
-; FAMISTUDIO_USE_NOISE_SLIDE_NOTES = 1
+FAMISTUDIO_USE_NOISE_SLIDE_NOTES = 1
 
 ; Must be enabled if any song uses the vibrato speed/depth effect track. 
 ; More information at: https://famistudio.org/doc/pianoroll/#vibrato-depth-speed
@@ -210,7 +210,7 @@ FAMISTUDIO_USE_VIBRATO           = 1
 FAMISTUDIO_USE_ARPEGGIO          = 1
 
 ; Must be enabled if any song uses the "Duty Cycle" effect (equivalent of FamiTracker Vxx, also called "Timbre").  
-; FAMISTUDIO_USE_DUTYCYCLE_EFFECT  = 1
+FAMISTUDIO_USE_DUTYCYCLE_EFFECT  = 1
 
 ; Must be enabled if any song uses the DPCM delta counter. Only makes sense if DPCM samples
 ; are enabled (FAMISTUDIO_CFG_DPCM_SUPPORT).
@@ -231,7 +231,7 @@ FAMISTUDIO_USE_ARPEGGIO          = 1
 ; FAMISTUDIO_USE_INSTRUMENT_EXTENDED_RANGE = 1
 
 ; Must be enabled if your project uses the "Phase Reset" effect.
-; FAMISTUDIO_USE_PHASE_RESET = 1
+FAMISTUDIO_USE_PHASE_RESET = 1
 
 ; Must be enabled if your project uses the FDS expansion and at least one instrument with FDS Auto-Mod enabled.
 ; FAMISTUDIO_USE_FDS_AUTOMOD  = 1

@@ -14,6 +14,9 @@ GAMEPLAY_S = 1
 
     ;Player Died
     dec player_lives
+    lda #0 ; sound effect index (0 = first effect track in testEffect.s)
+    ldx #FAMISTUDIO_SFX_CH0
+    jsr famistudio_sfx_play
 
     ;Check if player has any lives left
     lda player_lives
@@ -24,6 +27,7 @@ GAMEPLAY_S = 1
     rts
 
 @GameOver:
+    jsr famistudio_music_stop
     lda #1
     sta game_state
 
