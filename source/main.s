@@ -37,6 +37,12 @@ MAIN_S = 1
 
 .include "gameplay/gameplay.s"
 
+.include "audio/famistudio_ca65.s"
+
+.segment "RODATA"
+    .include "resources/audio/testSong.s"
+; endsegment "RODATA"
+
 ; ==========================================
 ; MAIN GAME LOOP
 ; ==========================================

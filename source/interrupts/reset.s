@@ -83,6 +83,16 @@ RESET_S = 1
 
     lda #0
     sta game_state
+
+    ; Initialze music
+    ldx #<music_data_another_winter ; Load low byte into x
+    ldy #>music_data_another_winter ; Load high byte into y
+    lda #1 ; 1 = NTSC
+    jsr famistudio_init
+
+    ; Playing a song
+    lda #0 ; Reset the accumulator
+    jsr famistudio_music_play
     
     jsr ppu_enable  ; Turn the PPU back on
     

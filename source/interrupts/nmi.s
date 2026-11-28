@@ -20,6 +20,7 @@ NMI_S = 1
     pha
 
     jsr ppu_oam_dma  ; Copy sprite buffer to PPU.
+    jsr famistudio_update ; Update music and sfx once per frame.
 
     lda #1
     sta ppu_frame_ready   ; Tell main new frame ready
