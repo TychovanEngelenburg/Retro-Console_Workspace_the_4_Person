@@ -67,7 +67,9 @@ MAIN_S = 1
         jsr ppu_clear_oam
         
         ; Draw player
-        DRAW_SPRITE rectAX, rectAY, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
+        DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
+
+        ; TODO: loop sprite buffer, draw all enemies. 
 
         ; Draw enemy 0 (horizontal movement)
         DRAW_SPRITE enemy_x, enemy_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)

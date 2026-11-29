@@ -98,6 +98,10 @@ SPRITE_SMILEY = 3
 ; =============================
 ; Background Tile IDs (Nametable 1 Id's)
 ; =============================
+TILE_SHIFT = 3                      ; 3 = 8px tiles, 4 = 16px tiles
+TILE_SIZE  = 1 << TILE_SHIFT                
+TILE_MASK  = ($FF - (TILE_SIZE - 1))      ; Masks out everything but the bits needed for tile size
+
 TILE_EMPTY        = 0
 TILE_WALL         = 1
 TILE_WALKABLE     = 2
@@ -106,9 +110,15 @@ TILE_START_FINISH = 3
 ; =============================
 ; Player
 ; =============================
-PLAYER_HIT_SIZE = 8;
-PLAYER_SPRITE_OFFSET_X = 0;
-PLAYER_SPRITESPRITE_OFFSET_Y = 0;
+PLAYER_HIT_SIZE = 8
+PLAYER_HIT_WIDTH = 8
+PLAYER_HIT_HEIGHT = 8
+
+PLAYER_SPEED = 1
+PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
+PLAYER_HIT_OFFSET_X = 0
+PLAYER_HIT_OFFSET_Y = 0
+
 
 ; =============================
 ; Sprite / OAM

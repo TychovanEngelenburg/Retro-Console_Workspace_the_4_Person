@@ -72,7 +72,7 @@ RESET_S = 1
     lda #0
     sta ppu_frame_ready  ; Start with no pending frame.
 
-    LOAD_LEVEL level1
+    LOAD_LEVEL world1
 
     ; Initiate Game State
     lda #3
@@ -90,8 +90,8 @@ RESET_S = 1
     ; TODO: MOVE ELSEWHERE
     ; initial player position
     lda #100
-    sta rectAX
-    sta rectAY
+    sta player_pos_x
+    sta player_pos_y
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     
 

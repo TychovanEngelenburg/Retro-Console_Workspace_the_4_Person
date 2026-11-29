@@ -13,8 +13,8 @@ RESOURCES_INC = 1
 .segment "RODATA"
 
   ; Nametables
-  level1: 
-    .incbin "levels/level1.nam"       
+  world1: 
+    .incbin "nametables/world1.nam"       
   ;
 
 

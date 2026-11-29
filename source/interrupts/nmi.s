@@ -1,7 +1,7 @@
 .ifndef NMI_S
 NMI_S = 1
 
-.include "./constants.inc"
+; .include "./constants.inc"
 
   ; =============================
   ; NMI (Non Maskable Interrupt)

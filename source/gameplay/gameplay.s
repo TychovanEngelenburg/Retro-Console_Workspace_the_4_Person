@@ -41,8 +41,8 @@ GAMEPLAY_S = 1
 .proc RestartCurrentLevel
     ; Temporary Level 1 spawn position
     lda #100
-    sta rectAX
-    sta rectAY
+    sta player_pos_x
+    sta player_pos_y
 
     ;Reload Level 1 Enemies
     lda #<Level1Enemies

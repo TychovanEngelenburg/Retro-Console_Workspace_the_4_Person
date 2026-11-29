@@ -8,7 +8,7 @@
 .ifndef LEVEL_LOGIC_S
 LEVEL_LOGIC_S = 1
 
-
+.include "constants.inc" 
 
 .segment "ZEROPAGE"
     lvl_selected_addr: .res 2     ; 16 bit pointer to level definition 
@@ -24,8 +24,8 @@ LEVEL_LOGIC_S = 1
     lvl_tile_attr_out:   .res 1    ; Output from get_selected_attributes
 
 
-    lvl_move_x: .res 1 ; Desired x position of the player
-    lvl_move_y: .res 1 ; Desired y position of the player
+    player_next_x: .res 1 ; Desired x position of the player
+    player_next_y: .res 1 ; Desired y position of the player
     lvl_right_x: .res 1 ; X position of the player's right-most pixel
     lvl_bottom_y: .res 1 ; Y position of the player's bottom-most pixel
 
@@ -106,27 +106,28 @@ LEVEL_LOGIC_S = 1
     ; =============================
     .proc world_to_tile
         lda lvl_world_x
-        lsr     ; /= 2
-        lsr     ; /= 2
-        lsr     ; /= 2
-        and #(SCREEN_TILE_WIDTH - 1) ; functions as x = x % 32 
+        .repeat ::TILE_SHIFT  ; Shift until a /= tilesize
+            lsr             ; /= 2
+        .endrepeat 
+        and #(SCREEN_TILE_WIDTH - 1) ; functions as "a = a % 32"
         sta lvl_tile_x
 
 
         ; Convert world Y position to tile Y position
         lda lvl_world_y
-        lsr     ; /= 2
-        lsr     ; /= 2
-        lsr     ; /= 2
+        .repeat ::TILE_SHIFT  ; Shift until a /= tilesize
+            lsr             ;  /= 2
+        .endrepeat 
+        
 
         ; wrap y to 30 
         @wrap_check_y:
-        cmp SCREEN_TILE_HEIGHT
+        cmp #SCREEN_TILE_HEIGHT
         bcc @valid_y ; if y < tile height
 
         ; else
         SEC
-        SBC SCREEN_TILE_HEIGHT  ; y -= tile height
+        SBC #SCREEN_TILE_HEIGHT  ; y -= tile height
         jmp @wrap_check_y       ; repeat check until no longer out of set bounds
         
         @valid_y:
@@ -134,100 +135,32 @@ LEVEL_LOGIC_S = 1
         sta lvl_tile_y
 
         rts
-    
     .endproc ; world_to_tile
 
 
 
-        ; TODO IN FUTURE:
-    ; Only check in direction player is moving.
-    .proc is_point_walkable
-        lda lvl_world_y ; load into A and divide by 8
-        lsr     ; /= 2
-        lsr     ; /= 2
-        lsr     ; /= 2
+    ; =============================
+    ; Convert tile_x and tileY to world positions (origin top left)
+    ; Store these in world_x and world_y
+    ; When out of bounds tiles wrap around to the other side of the screen
+    ; =============================
+    .proc tile_to_world
+        ; Convert X
+        lda lvl_tile_x
+        .repeat ::TILE_SHIFT  ; Shift until a *= tilesize
+            asl             ; *= 2
+        .endrepeat
+        sta lvl_world_x
 
-       cmp #SCREEN_TILE_HEIGHT
-       bcs @blocked ; The screen only has 30 rows, so you cannot move below that
-       sta lvl_tile_y ; Store the calculated tile in a variable
+        ; Convert Y
+        lda lvl_tile_y
+       .repeat ::TILE_SHIFT   ; Shift until a *= tilesize
+            asl             ; *= 2
+        .endrepeat
+        sta lvl_world_y
 
-        lda lvl_world_x  ; load into A and divide by 8
-        lsr     ; /= 2
-        lsr     ; /= 2
-        lsr     ; /= 2
-
-       sta lvl_tile_x
-
-       jsr get_selected_attributes
-       lda lvl_tile_attr_out
-
-       ; Only allow the movement if the tile is a walkable tile or a start/finish tile.
-       cmp #TILE_WALKABLE
-       beq @walkable
-       cmp #TILE_START_FINISH
-       beq @walkable
-
-       @blocked: ; Sets the zero flag to 1
-           lda #0
-           rts
-       @walkable: ; Sets the zero flag to 0
-           lda #1
-           rts
-   .endproc ; is_point_walkable
-
-   .proc is_position_walkable
-       ; Preparing right x position for calculation
-       lda lvl_move_x ; Load the player's x position in the level
-       clc ; Prepare for addition
-       adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Top Right position
-       bcs @blocked ; If the top right position is outside of the screen the movement should be blocked.
-       sta lvl_right_x ; Store that position in the variable
-
-       ; Preparing bottom y position for calculation
-       lda lvl_move_y ; Load the player's y positon in the level
-       clc ; Prepare for additon
-       adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Bottom Left position
-       bcs @blocked ; If the bottom left position is outside of the screen the movement should be blocked.
-       sta lvl_bottom_y ; Store that position in the variable
-
-       ; Top Left check (lvl_move_x, lvl_move_y)
-       lda lvl_move_x ; Load the player's x position
-       sta lvl_world_x ; Store that position in the world x position
-       lda lvl_move_y ; Load the player's y position
-       sta lvl_world_y ; Store that psotion in the world y position
-       jsr is_point_walkable ; Perform the walkable check
-       beq @blocked ; If the zero flag is set, jump ahead, aka point is not walkable
-
-       ; Top Right check (lvl_right_x, lvl_move_y)
-       lda lvl_right_x ; Load the player's right x position
-       sta lvl_world_x ; Store that position in the world x position
-       lda lvl_move_y ; Load the player's top y position
-       sta lvl_world_y ; Store that position in the world y position
-       jsr is_point_walkable ; Perform the walkable check
-       beq @blocked ; If the zero flag is set, jump ahead, aka point is not walkable
-
-       ; Bottom Left check (lvl_move_x, lvl_bottom_y)
-       lda lvl_move_x
-       sta lvl_world_x
-       lda lvl_bottom_y
-       sta lvl_world_y
-       jsr is_point_walkable
-       beq @blocked
-
-       ; Bottom Right check (lvl_right_x, lvl_bottom_y)
-       lda lvl_right_x
-       sta lvl_world_x
-       lda lvl_bottom_y
-       sta lvl_world_y
-       jsr is_point_walkable
-       beq @blocked
-
-       lda #1 ; Set the zero flag to 0, tell the caller that movement is allowed
-       rts
-       @blocked:
-           lda #0 ; Set the zero flag to 1, tell the claler that movement is not allowed
-           rts
-   .endproc ; is_position_walkable
+        rts
+    .endproc ; tile_to_world
 ; endsegment CODE
 
 

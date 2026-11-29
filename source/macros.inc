@@ -53,13 +53,13 @@ MACROS_INC = 1
 .macro LOAD_LEVEL level_addr
     lda #<(level_addr)  ; Low byte level address
     sta lvl_selected_addr  
-    sta ppu_background_addr
+    sta ppu_nametable_addr
     
     lda #>(level_addr)  ; High byte level address
     sta lvl_selected_addr   + 1
-    sta ppu_background_addr + 1
+    sta ppu_nametable_addr + 1
 
-    jsr load_level_nametable    ; Draw the level
+    jsr ppu_write_nametable    ; Draw the level
 .endmacro
 
 .endif ; MACROS_INC
