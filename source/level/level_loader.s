@@ -10,15 +10,17 @@ LEVEL_LOADER_S = 1
 
 
 .include "level/levels/level1.inc"
+.include "level/levels/level2.inc"
 
 .segment "RODATA"
 
     LevelTable:
         ; Count of how many levels are included
-        .byte 1     ; Count    
+        .byte 2     ; Count    
 
         ; Define levels here (read in order):
         .word Level1    ; current_level == 0
+        .word Level2    ; current_level == 1
     ;
 
 ; endsegment RODATA

@@ -13,9 +13,8 @@ RESOURCES_INC = 1
 .segment "RODATA"
 
   ; Nametables
-  WorldMap1: 
-    .incbin "nametables/world1.nam"       
-  ;
+  WorldMap1:  .incbin "nametables/world1.nam"       
+  WorldMap2:  .incbin "nametables/world2.nam"       
 
 
   ; Palettes

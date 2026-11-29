@@ -20,6 +20,7 @@ GAMEPLAY_S = 1
     beq @GameOver
 
     ; Restart current level
+    jsr increase_level ; for debug purposes cycle to the next level
     jsr load_current_level
     ; jsr RestartCurrentLevel
 
