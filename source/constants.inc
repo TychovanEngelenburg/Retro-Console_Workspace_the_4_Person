@@ -32,8 +32,8 @@ OAMDMA    = $4014
 PPUCTRL_NAMETABLE_1         = %00000001
 PPUCTRL_NAMETABLE_2         = %00000010
 PPUCTRL_VRAM_INCREMENT_32   = %00000100
-PPUCTRL_SPRITE_TABLE_1   = %00001000
-PPUCTRL_BG_TABLE_1       = %00010000
+PPUCTRL_SPRITE_TABLE_1      = %00001000
+PPUCTRL_BG_TABLE_1          = %00010000
 PPUCTRL_SPRITE_SIZE_8X16    = %00100000
 ; PPUCTRL_MASTER_SLAVE      = %01000000 DO NOT USE. This is broken.
 PPUCTRL_NMI_ENABLED         = %10000000
@@ -119,6 +119,16 @@ PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, whi
 PLAYER_HIT_OFFSET_X = 0
 PLAYER_HIT_OFFSET_Y = 0
 
+
+; =============================
+; Enemies
+; =============================
+MAX_ENEMIES = 8
+
+;how enemies can move/ Enemy Movement Types
+MOVE_HORIZONTAL = 0
+MOVE_VERTICAL   = 1
+MOVE_CIRCULAR   = 2
 
 ; =============================
 ; Sprite / OAM

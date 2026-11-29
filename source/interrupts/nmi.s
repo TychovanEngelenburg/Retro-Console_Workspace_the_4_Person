@@ -1,7 +1,7 @@
 .ifndef NMI_S
 NMI_S = 1
 
-; .include "./constants.inc"
+.include "constants.inc"
 
   ; =============================
   ; NMI (Non Maskable Interrupt)
@@ -9,8 +9,6 @@ NMI_S = 1
   ; =============================
 
 .segment "CODE"
-
-
   ; NMI is called at the start of every vblank (period in between drawing frames)
   .proc nmi
     pha  ; Push current A, X and Y to stack to preserve them

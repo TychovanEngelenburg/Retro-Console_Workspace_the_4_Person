@@ -96,7 +96,7 @@ PPU_S = 1
 
 
 
-    ; Copy 32 bytes of palette_data to $3F00. Rendering must be off
+    ; Copy 32 bytes of PaletteData to $3F00. Rendering must be off
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
@@ -110,7 +110,7 @@ PPU_S = 1
         @loop:
 
         ; Write pallate data at index x to PPUdata
-        lda palette_data, x
+        lda PaletteData, x
         sta PPUDATA
         
         inx           ; index x++
@@ -241,7 +241,7 @@ PPU_S = 1
     ; =============================
 
     ; Before calling: 
-    ;   lvl_selected_addr must point at the level you want to draw
+    ;   map_selected_addr must point at the level you want to draw
     ;   Turn off ppu (jsr ppu_disable). Do not forget to turn it back on
     .proc ppu_write_nametable
         ; Set PPUADDR to $2000 to write nametable

@@ -42,24 +42,24 @@ MACROS_INC = 1
 .endmacro
 
 
-; =============================  
-; LOAD_LEVEL(level_addr)
-;
-; Set ppu sprite drawing arguments 
-; and push a new sprite for this frame
-;
-; level_addr = 16 bit pointer adress to level nametable definition
-; =============================  
-.macro LOAD_LEVEL level_addr
-    lda #<(level_addr)  ; Low byte level address
-    sta lvl_selected_addr  
-    sta ppu_nametable_addr
+; ; =============================  
+; ; LOAD_LEVEL(level_addr)
+; ;
+; ; Set ppu sprite drawing arguments 
+; ; and push a new sprite for this frame
+; ;
+; ; level_addr = 16 bit pointer adress to level nametable definition
+; ; =============================  
+; .macro LOAD_LEVEL level_addr
+;     lda #<(level_addr)  ; Low byte level address
+;     sta map_selected_addr  
+;     sta ppu_nametable_addr
     
-    lda #>(level_addr)  ; High byte level address
-    sta lvl_selected_addr   + 1
-    sta ppu_nametable_addr + 1
+;     lda #>(level_addr)  ; High byte level address
+;     sta map_selected_addr   + 1
+;     sta ppu_nametable_addr + 1
 
-    jsr ppu_write_nametable    ; Draw the level
-.endmacro
+;     jsr ppu_write_nametable    ; Draw the level
+; .endmacro
 
 .endif ; MACROS_INC

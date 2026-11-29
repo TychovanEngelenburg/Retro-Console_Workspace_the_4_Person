@@ -1,7 +1,16 @@
+; =============================
+; Script that handles player data and logic
+;
+; Contributors: 
+; Tim Strobbe, Tycho van E.
+; =============================
+
+
 .ifndef PLAYER_S
 PLAYER_S = 1
 
-.include "level_logic.s"
+.include "map_logic.s"
+
 
 
 .segment "ZEROPAGE"
@@ -11,33 +20,37 @@ PLAYER_S = 1
     player_pos_x_subp : .res 1
     player_pos_y_subp : .res 1
 
-    ; lvl_right_x : .res 1
-    ; lvl_bottom_y : .res 1
 
-    ; player_next_x : .res 1
-    ; player_next_y : .res 1
+    ; Needed for implementation Tim
+    player_next_x: .res 1 ; Desired x position of the player
+    player_next_y: .res 1 ; Desired y position of the player
+    player_right_x: .res 1 ; X position of the player's right-most pixel
+    player_bottom_y: .res 1 ; Y position of the player's bottom-most pixel
 ; endsegment ZEROPAGE
 
+
+
 .segment "CODE"
+   ; Tim's implementation
     .proc is_point_walkable
-        lda lvl_world_y ; load into A and divide by 8
+        lda map_world_y ; load into A and divide by 8
         lsr     ; /= 2
         lsr     ; /= 2
         lsr     ; /= 2
 
        cmp #SCREEN_TILE_HEIGHT
        bcs @blocked ; The screen only has 30 rows, so you cannot move below that
-       sta lvl_tile_y ; Store the calculated tile in a variable
+       sta map_tile_y ; Store the calculated tile in a variable
 
-        lda lvl_world_x  ; load into A and divide by 8
+        lda map_world_x  ; load into A and divide by 8
         lsr     ; /= 2
         lsr     ; /= 2
         lsr     ; /= 2
 
-       sta lvl_tile_x
+       sta map_tile_x
 
        jsr get_selected_attributes
-       lda lvl_tile_attr_out
+       lda map_tile_attr_out
 
        ; Only allow the movement if the tile is a walkable tile or a start/finish tile.
        cmp #TILE_WALKABLE
@@ -59,44 +72,44 @@ PLAYER_S = 1
        clc ; Prepare for addition
        adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Top Right position
        bcs @blocked ; If the top right position is outside of the screen the movement should be blocked.
-       sta lvl_right_x ; Store that position in the variable
+       sta player_right_x ; Store that position in the variable
 
        ; Preparing bottom y position for calculation
        lda player_next_y ; Load the player's y positon in the level
        clc ; Prepare for additon
        adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Bottom Left position
        bcs @blocked ; If the bottom left position is outside of the screen the movement should be blocked.
-       sta lvl_bottom_y ; Store that position in the variable
+       sta player_bottom_y ; Store that position in the variable
 
        ; Top Left check (player_next_x, player_next_y)
        lda player_next_x ; Load the player's x position
-       sta lvl_world_x ; Store that position in the world x position
+       sta map_world_x ; Store that position in the world x position
        lda player_next_y ; Load the player's y position
-       sta lvl_world_y ; Store that psotion in the world y position
+       sta map_world_y ; Store that psotion in the world y position
        jsr is_point_walkable ; Perform the walkable check
        beq @blocked ; If the zero flag is set, jump ahead, aka point is not walkable
 
-       ; Top Right check (lvl_right_x, player_next_y)
-       lda lvl_right_x ; Load the player's right x position
-       sta lvl_world_x ; Store that position in the world x position
+       ; Top Right check (player_right_x, player_next_y)
+       lda player_right_x ; Load the player's right x position
+       sta map_world_x ; Store that position in the world x position
        lda player_next_y ; Load the player's top y position
-       sta lvl_world_y ; Store that position in the world y position
+       sta map_world_y ; Store that position in the world y position
        jsr is_point_walkable ; Perform the walkable check
        beq @blocked ; If the zero flag is set, jump ahead, aka point is not walkable
 
-       ; Bottom Left check (player_next_x, lvl_bottom_y)
+       ; Bottom Left check (player_next_x, player_bottom_y)
        lda player_next_x
-       sta lvl_world_x
-       lda lvl_bottom_y
-       sta lvl_world_y
+       sta map_world_x
+       lda player_bottom_y
+       sta map_world_y
        jsr is_point_walkable
        beq @blocked
 
-       ; Bottom Right check (lvl_right_x, lvl_bottom_y)
-       lda lvl_right_x
-       sta lvl_world_x
-       lda lvl_bottom_y
-       sta lvl_world_y
+       ; Bottom Right check (player_right_x, player_bottom_y)
+       lda player_right_x
+       sta map_world_x
+       lda player_bottom_y
+       sta map_world_y
        jsr is_point_walkable
        beq @blocked
 
@@ -121,7 +134,7 @@ PLAYER_S = 1
         jsr get_selected_attributes
 
         ; Only allow the movement if the tile is a walkable tile or a start/finish tile.
-        lda lvl_tile_attr_out
+        lda map_tile_attr_out
         cmp #TILE_WALL
         beq @blocked
         
@@ -152,11 +165,11 @@ PLAYER_S = 1
         ; Get right side collider x (x pos still loaded)
         clc                             ; Clear carry, it will not be needed
         adc #(PLAYER_HIT_WIDTH - 1)     ; Add player width to player x
-        sta lvl_world_x                 ; Store that position in the world x position for tile checking
+        sta map_world_x                 ; Store that position in the world x position for tile checking
 
         ; Check if top right is in a walkable tile
         lda player_pos_y    ; Load the player's top y position
-        sta lvl_world_y     ; Store that position in the world y position for tile checking
+        sta map_world_y     ; Store that position in the world y position for tile checking
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcs @collision                  ; If collision skip to collision handling
 
@@ -164,7 +177,7 @@ PLAYER_S = 1
         clc
         lda player_pos_y                ; Load the player's top y position
         adc #(PLAYER_HIT_HEIGHT - 1)    ; Add player height to player y
-        sta lvl_world_y                 ; Store that position in the world y position for tile checking
+        sta map_world_y                 ; Store that position in the world y position for tile checking
 
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcc @no_collision               ; If no collision, skip over collision handling
@@ -173,7 +186,7 @@ PLAYER_S = 1
             jsr world_to_tile   ; Update tile from previously set world pos 
             jsr tile_to_world   ; Get the top left of the last loaded tile
 
-            lda lvl_world_x
+            lda map_world_x
             sec
             sbc #PLAYER_HIT_WIDTH
             sta player_pos_x
@@ -195,11 +208,11 @@ PLAYER_S = 1
         lda player_pos_x    ; Load the player's x position in the level
         sbc #PLAYER_SPEED   ; Subtract movement for this frame + borrow from subpixel movement!
         sta player_pos_x    ; Store new position
-        sta lvl_world_x     ; Left side collider x is just the player x. Store it for tile checking
+        sta map_world_x     ; Left side collider x is just the player x. Store it for tile checking
 
         ; Check if top left is in a walkable tile
         lda player_pos_y    ; Load the player's top y position
-        sta lvl_world_y     ; Store that position in the world y position for tile checking
+        sta map_world_y     ; Store that position in the world y position for tile checking
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcs @collision                  ; If collision skip to collision handling
 
@@ -207,13 +220,13 @@ PLAYER_S = 1
         clc
         lda player_pos_y                ; Load the player's top y position
         adc #(PLAYER_HIT_HEIGHT - 1)    ; Add player height to player y
-        sta lvl_world_y                 ; Store that position in the world y position for tile checking
+        sta map_world_y                 ; Store that position in the world y position for tile checking
 
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda lvl_world_x
+            lda map_world_x
             and #TILE_MASK          ; Left edge of the wall tile
             clc
             adc #TILE_SIZE          ; Right edge of the wall tile, player sits flush against it
@@ -246,11 +259,11 @@ PLAYER_S = 1
         ; Get bottom side collider y (y pos still loaded)
         clc                             ; Clear carry, it will not be needed
         adc #(PLAYER_HIT_HEIGHT - 1)    ; Add player height to player y
-        sta lvl_world_y                 ; Store that position in the world y position for tile checking
+        sta map_world_y                 ; Store that position in the world y position for tile checking
 
         ; Check if bottom left is in a walkable tile
         lda player_pos_x    ; Load the player's left x position
-        sta lvl_world_x     ; Store that position in the world x position for tile checking
+        sta map_world_x     ; Store that position in the world x position for tile checking
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcs @collision                  ; If collision skip to collision handling
 
@@ -258,13 +271,13 @@ PLAYER_S = 1
         clc
         lda player_pos_x                ; Load the player's left x position
         adc #(PLAYER_HIT_WIDTH - 1)     ; Add player width to player x
-        sta lvl_world_x                 ; Store that position in the world x position for tile checking
+        sta map_world_x                 ; Store that position in the world x position for tile checking
 
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda lvl_world_y
+            lda map_world_y
             and #TILE_MASK          ; Top edge of the wall tile
             sec
             sbc #PLAYER_HIT_HEIGHT  ; Player's bottom pixel sits in the last row before the wall
@@ -293,11 +306,11 @@ PLAYER_S = 1
         sbc #(256 - SCREEN_HEIGHT)  ; Wrapped to 256-n, we want 240-n
         @no_wrap:
         sta player_pos_y    ; Store new position
-        sta lvl_world_y     ; Top side collider y is just the player y. Store it for tile checking
+        sta map_world_y     ; Top side collider y is just the player y. Store it for tile checking
 
         ; Check if top left is in a walkable tile
         lda player_pos_x    ; Load the player's left x position
-        sta lvl_world_x     ; Store that position in the world x position for tile checking
+        sta map_world_x     ; Store that position in the world x position for tile checking
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcs @collision                  ; If collision skip to collision handling
 
@@ -305,13 +318,13 @@ PLAYER_S = 1
         clc
         lda player_pos_x                ; Load the player's left x position
         adc #(PLAYER_HIT_WIDTH - 1)     ; Add player width to player x
-        sta lvl_world_x                 ; Store that position in the world x position for tile checking
+        sta map_world_x                 ; Store that position in the world x position for tile checking
 
         jsr is_point_walkable_other     ; Store result as boolean bit in carry
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda lvl_world_y
+            lda map_world_y
             and #TILE_MASK          ; Top edge of the wall tile
             clc
             adc #TILE_SIZE          ; Bottom edge of the wall tile, player sits flush below it

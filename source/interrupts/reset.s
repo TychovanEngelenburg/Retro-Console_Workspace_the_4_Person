@@ -13,7 +13,7 @@ RESET_S = 1
 .include "./resources/resources.inc"
 
 .include "./constants.inc"
-.include "./level/level_logic.s"
+.include "./level/map_logic.s"
 
 
 
@@ -72,42 +72,12 @@ RESET_S = 1
     lda #0
     sta ppu_frame_ready  ; Start with no pending frame.
 
-    LOAD_LEVEL world1
-
-    ; Initiate Game State
-    lda #3
-    sta player_lives
-    
-    lda #1
-    sta current_level
-
-    lda #0
-    sta game_state
     
     jsr ppu_enable  ; Turn the PPU back on
     
-    ;;;;;;;;;;;;;;;;;;;;;;;;;;
-    ; TODO: MOVE ELSEWHERE
-    ; initial player position
-    lda #100
-    sta player_pos_x
-    sta player_pos_y
-    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    
+    jsr setup
 
-    ; TODO: MOVE ENEMY INITIALZING CODE ELSEWHERE
-    ; ==========================================
-    ; Initialize enemies for Level 1
-    ; ==========================================
-    ;Load Level 1 Enemy Definitions
-    lda #<Level1Enemies
-    sta enemy_data_ptr
-
-    lda #>Level1Enemies
-    sta enemy_data_ptr+1
-    jsr LoadEnemies
-    ;;;;;;;;;;;;;;;;;
-    jmp MainLoop ; Automatically flows into forever
+    jmp main ; Automatically flows into forever
   .endproc
 
 ; endsegment CODE

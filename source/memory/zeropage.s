@@ -53,12 +53,13 @@ color_index:		.res 1
 ; ENEMY SYSTEM
 ; ==========================================
 
-MAX_ENEMIES = 8
+; moved to constants.inc!
+; MAX_ENEMIES = 8
 
-;how enemies can move/ Enemy Movement Types
-MOVE_HORIZONTAL = 0
-MOVE_VERTICAL   = 1
-MOVE_CIRCULAR    = 2
+; ;how enemies can move/ Enemy Movement Types
+; MOVE_HORIZONTAL = 0
+; MOVE_VERTICAL   = 1
+; MOVE_CIRCULAR   = 2
 
 ; number of enemies currently loaded
 enemy_count: .res 1
@@ -92,7 +93,6 @@ enemy_data_ptr: .res 2
 ; ==========================================
 
 player_lives:       .res 1
-current_level:      .res 1
 game_state:         .res 1
 
 .endif ; ZEROPAGE_S

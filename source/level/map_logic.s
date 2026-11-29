@@ -5,30 +5,23 @@
 ; Tycho van E. 
 ; =============================
 
-.ifndef LEVEL_LOGIC_S
-LEVEL_LOGIC_S = 1
+.ifndef MAP_LOGIC_S
+MAP_LOGIC_S = 1
 
 .include "constants.inc" 
 
 .segment "ZEROPAGE"
-    lvl_selected_addr: .res 2     ; 16 bit pointer to level definition 
+    map_selected_addr: .res 2     ; 16 bit pointer to level definition 
 
-    lvl_world_x: .res 1     ; World position input
-    lvl_world_y: .res 1     ; World position input
-    lvl_tile_x:  .res 1     ; Output for world_to_tile.    Input for get_selected_attributes
-    lvl_tile_y:  .res 1     ; Output for world_to_tile.    Input for get_selected_attributes
+    map_world_x: .res 1     ; World position input
+    map_world_y: .res 1     ; World position input
+    map_tile_x:  .res 1     ; Output for world_to_tile.    Input for get_selected_attributes
+    map_tile_y:  .res 1     ; Output for world_to_tile.    Input for get_selected_attributes
 
-    lvl_tile_offset_out: .res 2    ; Tile index based on selected x and y. Output from get_tile_offset
+    map_tile_offset_out: .res 2    ; Tile index based on selected x and y. Output from get_tile_offset
 
-    lvl_tile_pointer:    .res 2    ; Internal pointer to selected address + offset
-    lvl_tile_attr_out:   .res 1    ; Output from get_selected_attributes
-
-
-    player_next_x: .res 1 ; Desired x position of the player
-    player_next_y: .res 1 ; Desired y position of the player
-    lvl_right_x: .res 1 ; X position of the player's right-most pixel
-    lvl_bottom_y: .res 1 ; Y position of the player's bottom-most pixel
-
+    map_tile_pointer:    .res 2    ; Internal pointer to selected address + offset
+    map_tile_attr_out:   .res 1    ; Output from get_selected_attributes
 ; endsegment ZEROPAGE
 
 
@@ -38,7 +31,7 @@ LEVEL_LOGIC_S = 1
     ; First get tile offset, then write related attributes into output.
     ; 
     ; Example of how you could this:
-    ;   LDA lvl_attributes_out
+    ;   LDA map_attributes_out
     ;   AND #TILE_WALL
     ;   BEQ handle_wall_hit 
     ; =============================
@@ -48,19 +41,19 @@ LEVEL_LOGIC_S = 1
         clc 
 
         ; Add offset to address, low byte
-        lda lvl_selected_addr
-        adc lvl_tile_offset_out
-        sta lvl_tile_pointer
+        lda map_selected_addr
+        adc map_tile_offset_out
+        sta map_tile_pointer
 
         ; Add offset to address, high byte
-        lda lvl_selected_addr    + 1
-        adc lvl_tile_offset_out  + 1
-        sta lvl_tile_pointer     + 1
+        lda map_selected_addr    + 1
+        adc map_tile_offset_out  + 1
+        sta map_tile_pointer     + 1
         
         ; Get tile attributes
         ldy #$00 ; Add empty Y to tile pointer, indirect accessing requires Y register use 
-        lda (lvl_tile_pointer), Y
-        sta lvl_tile_attr_out
+        lda (map_tile_pointer), Y
+        sta map_tile_attr_out
 
         rts
     .endproc ; get_selected_attributes
@@ -73,27 +66,27 @@ LEVEL_LOGIC_S = 1
     ; =============================
     .proc  get_tile_offset
         ; Add y pos selected tile * 32 (Y * SCREEN_TILE_WIDTH) 
-        lda lvl_tile_y  ; Set low byte to y pos
-        sta lvl_tile_offset_out 
+        lda map_tile_y  ; Set low byte to y pos
+        sta map_tile_offset_out 
 
         lda #$00            ; clear high byte
-        sta lvl_tile_offset_out + 1
+        sta map_tile_offset_out + 1
 
-        ; Shift lvl_tile_offset left 5x, this multiplies by 32 (SCREEN_TILE_WIDTH)
+        ; Shift map_tile_offset left 5x, this multiplies by 32 (SCREEN_TILE_WIDTH)
         .repeat 5
-            ASL lvl_tile_offset_out         ; Shift low byte left 
-            ROL lvl_tile_offset_out + 1     ; Rotate overflow carry frol low byte into high
+            ASL map_tile_offset_out         ; Shift low byte left 
+            ROL map_tile_offset_out + 1     ; Rotate overflow carry frol low byte into high
         .endrepeat
  
         clc         ; Make sure theres no carry
 
-        lda lvl_tile_offset_out
-        adc lvl_tile_x  ; Add x pos selected tile to low byte
-        sta lvl_tile_offset_out
+        lda map_tile_offset_out
+        adc map_tile_x  ; Add x pos selected tile to low byte
+        sta map_tile_offset_out
         
-        lda lvl_tile_offset_out + 1     ; Add any carry to the high byte
+        lda map_tile_offset_out + 1     ; Add any carry to the high byte
         adc #$00
-        sta lvl_tile_offset_out + 1
+        sta map_tile_offset_out + 1
 
         rts
     .endproc
@@ -105,16 +98,16 @@ LEVEL_LOGIC_S = 1
     ; When out of bounds tiles wrap around to the other side of the screen
     ; =============================
     .proc world_to_tile
-        lda lvl_world_x
+        lda map_world_x
         .repeat ::TILE_SHIFT  ; Shift until a /= tilesize
             lsr             ; /= 2
         .endrepeat 
         and #(SCREEN_TILE_WIDTH - 1) ; functions as "a = a % 32"
-        sta lvl_tile_x
+        sta map_tile_x
 
 
         ; Convert world Y position to tile Y position
-        lda lvl_world_y
+        lda map_world_y
         .repeat ::TILE_SHIFT  ; Shift until a /= tilesize
             lsr             ;  /= 2
         .endrepeat 
@@ -132,7 +125,7 @@ LEVEL_LOGIC_S = 1
         
         @valid_y:
 
-        sta lvl_tile_y
+        sta map_tile_y
 
         rts
     .endproc ; world_to_tile
@@ -146,22 +139,22 @@ LEVEL_LOGIC_S = 1
     ; =============================
     .proc tile_to_world
         ; Convert X
-        lda lvl_tile_x
+        lda map_tile_x
         .repeat ::TILE_SHIFT  ; Shift until a *= tilesize
             asl             ; *= 2
         .endrepeat
-        sta lvl_world_x
+        sta map_world_x
 
         ; Convert Y
-        lda lvl_tile_y
+        lda map_tile_y
        .repeat ::TILE_SHIFT   ; Shift until a *= tilesize
             asl             ; *= 2
         .endrepeat
-        sta lvl_world_y
+        sta map_world_y
 
         rts
     .endproc ; tile_to_world
 ; endsegment CODE
 
 
-.endif ; LEVEL_LOGIC_S
+.endif ; MAP_LOGIC_S
