@@ -12,6 +12,12 @@ ENEMY_COLLISION_S = 1
     sta rectBWidth
     sta rectBHeight
 
+    lda player_pos_x
+    sta rectAX
+    
+    lda player_pos_y
+    sta rectAY
+
     ; Center player hitbox inside 8x8 sprite
     inc rectAX
     inc rectAY
@@ -36,8 +42,7 @@ ENEMY_COLLISION_S = 1
     ; Check Rectangle Overlap
     jsr CollisionRectangles
 
-    cmp #1
-    beq @Collision
+    bcs @Collision
 
     inx 
     jmp @NextEnemy

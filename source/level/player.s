@@ -70,14 +70,14 @@ PLAYER_S = 1
        ; Preparing right x position for calculation
        lda player_next_x ; Load the player's x position in the level
        clc ; Prepare for addition
-       adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Top Right position
+       adc #(PLAYER_HIT_WIDTH - 1) ; Calculate the Top Right position
        bcs @blocked ; If the top right position is outside of the screen the movement should be blocked.
        sta player_right_x ; Store that position in the variable
 
        ; Preparing bottom y position for calculation
        lda player_next_y ; Load the player's y positon in the level
        clc ; Prepare for additon
-       adc #(PLAYER_HIT_SIZE - 1) ; Calculate the Bottom Left position
+       adc #(PLAYER_HIT_HEIGHT - 1) ; Calculate the Bottom Left position
        bcs @blocked ; If the bottom left position is outside of the screen the movement should be blocked.
        sta player_bottom_y ; Store that position in the variable
 

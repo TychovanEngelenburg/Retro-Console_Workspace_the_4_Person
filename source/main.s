@@ -28,6 +28,8 @@ MAIN_S = 1
 .include "enemies/enemy_collision.s"
 
 .include "gameplay/gameplay.s"
+.include "gameplay/goal/goal.s"
+.include "gameplay/pickups/pickups.s"
 
 .include "interrupts/reset.s"
 .include "interrupts/nmi.s"
@@ -42,6 +44,8 @@ MAIN_S = 1
 .include "input.s"
 
 .include "audio/famistudio_ca65.s"
+
+
 
 .segment "RODATA"
     .include "resources/audio/testSong.s"
@@ -68,22 +72,6 @@ MAIN_S = 1
         lda #0
         sta current_level
         jsr load_current_level
-
-        ; lda #100
-        ; sta player_pos_x
-        ; sta player_pos_y
-        
-
-        ; ; ==========================================
-        ; ; Initialize enemies for Level 1
-        ; ; ==========================================
-        ; ;Load Level 1 Enemy Definitions
-        ; lda #<Level1Enemies
-        ; sta enemy_data_ptr
-
-        ; lda #>Level1Enemies
-        ; sta enemy_data_ptr+1
-        ; jsr LoadEnemies
 
         rts
     .endproc ; setup
@@ -126,6 +114,10 @@ MAIN_S = 1
     .proc update
         jsr UpdateEnemies   ; Update all enemies
         jsr UpdateGameplay  ; Updates Gameplay logic
+
+        jsr check_pickup_collisions
+        jsr check_goal
+
     .endproc ; update
 
 
@@ -136,16 +128,19 @@ MAIN_S = 1
     .proc draw
         ; Prepare the OAM buffer.
         jsr ppu_clear_oam
+
+        @DrawLevel:            
+            ; Draw player
+            DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
+
+            ; Draw enemies
+            ; TODO: loop sprite buffer, draw all enemies. 
+            DRAW_SPRITE enemy_x, enemy_y,     #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) ; Draw enemy 0 (horizontal movement)
+            DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 1 (vertical movement)       
+            DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 3 (circular movement)
         
-        ; Draw player
-        DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
-
-
-        ; Draw enemies
-        ; TODO: loop sprite buffer, draw all enemies. 
-        DRAW_SPRITE enemy_x, enemy_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) ; Draw enemy 0 (horizontal movement)
-        DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 1 (vertical movement)       
-        DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 3 (circular movement)
+            jsr draw_pickups
+        ;
         rts
     .endproc ; draw
 ; endsegment CODE

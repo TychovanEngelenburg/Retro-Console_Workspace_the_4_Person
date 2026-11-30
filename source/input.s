@@ -28,10 +28,7 @@ INPUT_S = 1
         and #BUTTON_LEFT
         beq LEFT_NOT_PRESSED   ; if left == 0
             jsr player_move_left
-            lda player_pos_x
-            sta rectAX
-            lda player_pos_y
-            sta rectAY
+    
             ; lda rectAX ; get the current X position
             ; sec ; set the carry flag, for substraction
             ; sbc #1 ; move 1 to the left
@@ -49,10 +46,6 @@ INPUT_S = 1
             and #BUTTON_RIGHT
             beq RIGHT_NOT_PRESSED
                 jsr player_move_right
-                lda player_pos_x
-                sta rectAX
-                lda player_pos_y
-                sta rectAY
 
                 ; lda rectAX ; get current x position
                 ; clc ; clear carry for addition
@@ -70,10 +63,6 @@ INPUT_S = 1
             and #BUTTON_UP
             beq UP_NOT_PRESSED
                 jsr player_move_up
-                lda player_pos_x
-                sta rectAX
-                lda player_pos_y
-                sta rectAY
 
                 ; lda rectAY ; get current y position
                 ; sec ; set carry flag for substraction
@@ -93,10 +82,6 @@ INPUT_S = 1
             and #BUTTON_DOWN
             beq RETURN
                 jsr player_move_down
-                lda player_pos_x
-                sta rectAX
-                lda player_pos_y
-                sta rectAY
 
                 ; lda rectAY ; get current y position
                 ; clc ; clear the carry flag for addition

@@ -110,15 +110,23 @@ TILE_START_FINISH = 3
 ; =============================
 ; Player
 ; =============================
-PLAYER_HIT_SIZE = 8
 PLAYER_HIT_WIDTH = 8
 PLAYER_HIT_HEIGHT = 8
-
-PLAYER_SPEED = 1
-PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
 PLAYER_HIT_OFFSET_X = 0
 PLAYER_HIT_OFFSET_Y = 0
 
+PLAYER_SPEED = 1
+PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
+
+
+; =============================
+; Pickups
+; =============================
+MAX_PICKUPS         = 4
+PICKUP_HIT_WIDTH    = 6
+PICKUP_HIT_HEIGHT   = 6
+PICKUP_HIT_OFFSET_X = 1
+PICKUP_HIT_OFFSET_Y = 1
 
 ; =============================
 ; Enemies

@@ -1,4 +1,7 @@
-; Contributors: Aslan, Georgi
+; Contributors: Aslan, Georgi, Tycho
+.ifndef RECTANGLE_RECTANGLE_S
+RECTANGLE_RECTANGLE_S = 1
+
 .segment "CODE"
     .proc CollisionRectangles
         ; A right edge vs B left edge
@@ -44,13 +47,36 @@
         ;
 
         @Collision:
-            lda #1
+            sec
             rts
         ;
 
         @NoCollision:
-            lda #0
+            clc
             rts
         ;
     .endproc ; CollisionRectangles
+
+
+    .proc player_to_rect_a
+        lda player_pos_x            ; Store xPos
+        clc
+        adc #PLAYER_HIT_OFFSET_X    ; Account for hitbox offset
+        sta rectAX
+
+        lda player_pos_y            ; Store yPos     
+        clc
+        adc #PLAYER_HIT_OFFSET_Y    ; Account for hitbox offset
+        sta rectAY
+
+        lda #PLAYER_HIT_WIDTH   ; Store Width
+        sta rectAWidth   
+        
+        lda #PLAYER_HIT_HEIGHT  ; store Height
+        sta rectAHeight
+
+        rts
+    .endproc ; player_to_rect_a
 ; endsegment CODE
+
+.endif ; RECTANGLE_RECTANGLE_S

@@ -8,9 +8,13 @@
 .ifndef LEVEL_LOADER_S
 LEVEL_LOADER_S = 1
 
-
 .include "level/levels/level1.inc"
 .include "level/levels/level2.inc"
+
+.include "gameplay/pickups/pickups.s"
+.include "enemies/enemy_loader.s"
+
+
 
 .segment "RODATA"
 
@@ -25,10 +29,14 @@ LEVEL_LOADER_S = 1
 
 ; endsegment RODATA
 
+
+
 .segment "ZEROPAGE"
     current_level: .res 1   
     level_data_ptr: .res 2
 ; endsegment ZEROPAGE
+
+
 
 .segment "CODE"
     ; =============================
@@ -47,7 +55,6 @@ LEVEL_LOADER_S = 1
     ; Increment the level index if possible. 
     ; Otherwise trogger event_last_level_reached.
     ; =============================
-
     .proc increase_level
         lda current_level ; Get next level index
         clc
@@ -65,6 +72,8 @@ LEVEL_LOADER_S = 1
 
         rts
     .endproc ; increase_level
+
+
 
     ; =============================
     ; Update the pointer to the correct level data.
@@ -85,6 +94,11 @@ LEVEL_LOADER_S = 1
         rts
     .endproc
 
+
+
+    ; =============================
+    ; Load the currently selected (current_level) level
+    ; =============================
     .proc load_current_level
         jsr ppu_disable ; Disable the ppu while loading
 
@@ -122,6 +136,50 @@ LEVEL_LOADER_S = 1
 
 
         ; =============================
+        ; Goal loading
+        ; =============================
+        ; Set goal X
+        lda (level_data_ptr), Y
+        sta goal_hit_x
+        iny
+
+        ; Set goal Y
+        lda (level_data_ptr), Y
+        sta goal_hit_y
+        iny
+
+        ; Set goal width
+        lda (level_data_ptr), Y
+        sta goal_hit_width
+        iny
+
+        ; Set goal height
+        lda (level_data_ptr), Y
+        sta goal_hit_height
+        iny
+
+
+        ; =============================
+        ; Pickup loading
+        ; =============================
+        ; Load pickup data low byte
+        lda (level_data_ptr), Y
+        sta pickup_data_ptr
+        iny
+
+        ; Load pickup data high byte
+        lda (level_data_ptr), Y
+        sta pickup_data_ptr + 1
+        iny
+
+        tya     ; push y to not lose it
+        pha
+        jsr load_pickups
+        pla     ; pull y again
+        tay
+
+
+        ; =============================
         ; Enemy loading
         ; =============================
         ; Load enemy data low byte
@@ -132,9 +190,13 @@ LEVEL_LOADER_S = 1
         ; Load enemy data high byte
         lda (level_data_ptr), Y
         sta enemy_data_ptr + 1
-        
-        jsr LoadEnemies
+        iny
 
+        tya     ; push y to not lose it
+        pha
+        jsr LoadEnemies
+        pla     ; pull y again
+        tay
 
         ; =============================
         ; Update map background
