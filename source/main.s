@@ -41,7 +41,12 @@ MAIN_S = 1
 .include "ppu.s"
 .include "input.s"
 
+.include "audio/famistudio_ca65.s"
 
+.segment "RODATA"
+    .include "resources/audio/testSong.s"
+    .include "resources/audio/testEffect.s"
+; endsegment "RODATA"
 
 
 ; ==========================================
