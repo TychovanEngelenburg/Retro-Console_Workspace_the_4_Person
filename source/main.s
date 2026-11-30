@@ -21,6 +21,8 @@ MAIN_S = 1
 .include "cartridge/header.s"
 .include "cartridge/vectors.s"
 
+.include "mathematics/multiply8x8.s"
+.include "mathematics/trigonometry.s"
 .include "collision/rectangle_rectangle.s"
 
 .include "enemies/enemy_loader.s"

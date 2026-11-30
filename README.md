@@ -1,15 +1,17 @@
-# PROJECT NAME
+# World's Hardest Game
 
 ## Credits:
+
+- Georgi Georgiev
+- Aslan Poturak
+- Tim Strobbe
+- Tycho Van Engelenburg
 
 ### Project
 - 
 
 ### Setup and build process
-- Georgi Georgiev
-- Aslan Poturak
-- Tim Strobbe
-- Tycho Van Engelenburg
+
 
 ## Introduction
 
@@ -22,6 +24,10 @@
 ## how to build
 
 - Press F5 while in main.s
+
+- Or via terminal
+    - ca65 source\main.s -t nes -o build\main.o
+    - ld65 build\main.o -C source\memory.cfg -0 build\game.nes
 
 
 ## how to use

@@ -145,9 +145,9 @@ ENEMY_LOADER_S = 1
     iny
 
     ; Reset Movement State
-    lda #0
-    sta enemy_direction, X
-    sta enemy_progress, X
+    ;lda #0
+    ;sta enemy_direction, X
+    ;sta enemy_progress, X
 
     ; Next Enemy
     inx

@@ -1,4 +1,4 @@
-; Contributors: Georgi
+; Contributors: Georgi, Aslan
 
 .ifndef ENEMY_UPDATE_S
 ENEMY_UPDATE_S = 1
@@ -17,16 +17,25 @@ ENEMY_UPDATE_S = 1
     cpx enemy_count
     bcs @Done
 
-    lda enemy_type, X
+    lda enemy_type,x
     cmp #MOVE_HORIZONTAL
-    bne @CheckVertical
+    beq @Horizontal
+    cmp #MOVE_VERTICAL
+    beq @Vertical
+    cmp #MOVE_CIRCULAR
+    beq @Circular
+    jmp @Continue
+
+@Horizontal:
     jsr MoveEnemyHorizontal
     jmp @Continue
 
-@CheckVertical:
-    cmp #MOVE_VERTICAL
-    bne @Continue
+@Vertical:
     jsr MoveEnemyVertical
+    jmp @Continue
+
+@Circular:
+    jsr MoveEnemyCircular
 
 @Continue:
     inx
@@ -171,6 +180,113 @@ ENEMY_UPDATE_S = 1
     rts
 
 
+.endproc
+
+; ==========================================
+; Circular movement
+; X = current enemy index
+; ==========================================
+
+.proc MoveEnemyCircular
+    stx circularEnemyIndex
+
+    ; Advance the phase
+    lda enemy_progress,x
+    clc
+    adc enemy_speed,x
+    sta enemy_progress,x
+
+    ; Calculate X offset: radius * cos( phase ) / 128
+    lda enemy_progress,x
+    jsr GetCosine
+    sta factorB
+
+    ldx circularEnemyIndex
+    lda enemy_distance,x
+    sta factorA
+    jsr Multiply8x8
+
+    ; Round the product before dividing by 128
+    clc
+    lda productLower8
+    adc #$40
+    sta productLower8
+    lda productHigher8
+    adc #$00
+    sta productHigher8
+
+    ; product >> 7 = integer pixel offset
+    lda productLower8
+    asl
+    lda productHigher8
+    rol
+    sta circularOffset
+
+    ldx circularEnemyIndex
+    lda trigonometrySign
+    bne @SubtractX
+
+@AddX:
+    lda enemy_origin_x,x
+    clc
+    adc circularOffset
+    sta enemy_x,x
+    jmp @CalculateY
+
+@SubtractX:
+    lda enemy_origin_x,x
+    sec
+    sbc circularOffset
+    sta enemy_x,x
+
+@CalculateY:
+    ; Calculate Y offset: radius * sin( phase ) / 128
+    ldx circularEnemyIndex
+    lda enemy_progress,x
+    jsr GetSine
+    sta factorB
+
+    ldx circularEnemyIndex
+    lda enemy_distance,x
+    sta factorA
+    jsr Multiply8x8
+
+    ; Round the product before dividing by 128
+    clc
+    lda productLower8
+    adc #$40
+    sta productLower8
+    lda productHigher8
+    adc #$00
+    sta productHigher8
+
+    lda productLower8
+    asl
+    lda productHigher8
+    rol
+    sta circularOffset
+
+    ldx circularEnemyIndex
+    lda trigonometrySign
+    bne @SubtractY
+
+@AddY:
+    lda enemy_origin_y,x
+    clc
+    adc circularOffset
+    sta enemy_y,x
+    jmp @Done
+
+@SubtractY:
+    lda enemy_origin_y,x
+    sec
+    sbc circularOffset
+    sta enemy_y,x
+
+@Done:
+    ; The trig and multiply routines use X, so restore the enemy index
+    ldx circularEnemyIndex
+    rts
 .endproc
 
 .endif ; ENEMY_UPDATE_S

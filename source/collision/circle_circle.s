@@ -1,3 +1,5 @@
+; Contributor: Aslan
+
 .segment "CODE"
 	.proc CircleCircleCollision
 

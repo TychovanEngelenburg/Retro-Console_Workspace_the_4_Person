@@ -27,6 +27,10 @@ productHigher8:		    .res 1
 multiplicandLower8:	    .res 1
 multiplicandHigher8:    .res 1
 
+; Trigonometry
+trigonometryPhase:	.res 1
+trigonometrySign:	.res 1
+
 ; Controller
 buttons:		.res 1
 buttons_old:    .res 1
@@ -62,6 +66,9 @@ enemy_max:          .res 1
 ; Pointer to enemy definitions stored in ROM
 enemy_data_ptr: .res 2
 
+; Variables for circular movement
+circularEnemyIndex: .res 1
+circularOffset:     .res 1
 
 
 ; ==========================================
