@@ -100,11 +100,11 @@ LEVEL_LOADER_S = 1
     ; Load the currently selected (current_level) level
     ; =============================
     .proc load_current_level
-        jsr ppu_disable ; Disable the ppu while loading
+        jsr ppu_disable     ; Disable the ppu while loading
+        jsr ClearEnemies    ; Clear all current enemies off the screen
         jsr update_lvl_ptr
-        jsr ClearEnemies
 
-        ldy #0  ; Byte index for level data
+        ldy #0  ; Current byte offset in level data
 
         ; =============================
         ; Map loading
@@ -119,7 +119,9 @@ LEVEL_LOADER_S = 1
         sta ppu_nametable_addr + 1  ; Write it to ppu nametable high byte
         iny
 
+
         ; The actual refreshing of the background happens at the end of loading!
+
 
         ; =============================
         ; Player spawn 
@@ -133,6 +135,7 @@ LEVEL_LOADER_S = 1
         lda (level_data_ptr), Y
         sta player_pos_y
         iny
+
 
 
         ; =============================
@@ -159,6 +162,7 @@ LEVEL_LOADER_S = 1
         iny
 
 
+
         ; =============================
         ; Pickup loading
         ; =============================
@@ -179,12 +183,11 @@ LEVEL_LOADER_S = 1
         tay
 
 
+
         ; =============================
         ; Enemy loading
         ; =============================
         ; Load enemy data low byte
-
-        
         lda (level_data_ptr), Y
         sta enemy_data_ptr
         iny
@@ -199,6 +202,8 @@ LEVEL_LOADER_S = 1
         jsr LoadEnemies
         pla     ; pull y again
         tay
+
+
 
         ; =============================
         ; Update map background
