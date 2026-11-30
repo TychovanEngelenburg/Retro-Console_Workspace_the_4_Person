@@ -13,14 +13,12 @@ RESOURCES_INC = 1
 .segment "RODATA"
 
   ; Nametables
-  level1: 
-    .incbin "levels/level1.nam"       
-  ;
+  WorldMap1:  .incbin "nametables/world1.nam"       
+  WorldMap2:  .incbin "nametables/world2.nam"       
 
 
   ; Palettes
-  .export palette_data
-  palette_data:
+  PaletteData:
     ; Background palettes
     .incbin "palettes/BackgroundPalette.pal"
 

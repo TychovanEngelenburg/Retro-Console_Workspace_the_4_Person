@@ -23,12 +23,15 @@ GAMEPLAY_S = 1
     beq @GameOver
 
     ; Restart current level
-    jsr RestartCurrentLevel
+    jsr increase_level ; for debug purposes cycle to the next level
+    jsr load_current_level
+    ; jsr RestartCurrentLevel
+
     rts
 
 @GameOver:
     jsr famistudio_music_stop
-    lda #1
+    lda #1 ; TODO: look into bitmasking this
     sta game_state
 
 @Done:
@@ -43,19 +46,21 @@ GAMEPLAY_S = 1
 ; ==========================================
 
 .proc RestartCurrentLevel
-    ; Temporary Level 1 spawn position
-    lda #100
-    sta rectAX
-    sta rectAY
+    jsr load_current_level
 
-    ;Reload Level 1 Enemies
-    lda #<Level1Enemies
-    sta enemy_data_ptr
+    ; ; Temporary Level 1 spawn position
+    ; lda #100
+    ; sta player_pos_x
+    ; sta player_pos_y
 
-    lda #>Level1Enemies
-    sta enemy_data_ptr+1
+    ; ;Reload Level 1 Enemies
+    ; lda #<Level1Enemies
+    ; sta enemy_data_ptr
 
-    jsr LoadEnemies
+    ; lda #>Level1Enemies
+    ; sta enemy_data_ptr+1
+
+    ; jsr LoadEnemies
     rts
 
 .endproc

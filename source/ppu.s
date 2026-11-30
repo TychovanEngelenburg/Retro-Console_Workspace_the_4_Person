@@ -30,7 +30,7 @@ PPU_S = 1
     ; =============================
     ; Background drawing variables
     ; =============================
-    ppu_background_addr:   .res 2               
+    ppu_nametable_addr:   .res 2               
 
 
 
@@ -96,7 +96,7 @@ PPU_S = 1
 
 
 
-    ; Copy 32 bytes of palette_data to $3F00. Rendering must be off
+    ; Copy 32 bytes of PaletteData to $3F00. Rendering must be off
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
@@ -110,7 +110,7 @@ PPU_S = 1
         @loop:
 
         ; Write pallate data at index x to PPUdata
-        lda palette_data, x
+        lda PaletteData, x
         sta PPUDATA
         
         inx           ; index x++
@@ -241,9 +241,9 @@ PPU_S = 1
     ; =============================
 
     ; Before calling: 
-    ;   lvl_selected_addr must point at the level you want to draw
+    ;   map_selected_addr must point at the level you want to draw
     ;   Turn off ppu (jsr ppu_disable). Do not forget to turn it back on
-    .proc load_level_nametable
+    .proc ppu_write_nametable
         ; Set PPUADDR to $2000 to write nametable
         bit PPUSTATUS     ; Reset PPUADR latch
         lda #$20        ; Write high byte
@@ -254,20 +254,20 @@ PPU_S = 1
         ldx #4 ; page count left to copy; 4 x 256 = 1024
         ldy #0                 
         @copy:
-            lda (ppu_background_addr), y    ; read one byte from ROM at loaded_level_addr + Y
+            lda (ppu_nametable_addr), y    ; read one byte from ROM at loaded_level_addr + Y
             sta PPUDATA                     ; Write it to the PPU; the PPU address then moves up by 1
             
             iny         ; Next byte in this page
             bne @copy   ; Y wraps to 0 after 256 bytes; until then keep copying
             
-            inc ppu_background_addr + 1  ; Increase address with 256 bytes
+            inc ppu_nametable_addr + 1  ; Increase address with 256 bytes
             
             dex       ; Pages left (x) -= 1                   
             bne @copy ; If x != 0 
         ;
 
         rts                        
-    .endproc ; load_level
+    .endproc ; ppu_write_nametable
 
 ; End segment CODE
 

@@ -14,28 +14,32 @@ MAIN_S = 1
 ; ==========================================
 ; FILE INCLUDES
 ; ==========================================
-
 .include "constants.inc"
-.include "resources/resources.inc"
 .include "macros.inc"
 
-.include "memory/zeropage.s"
 
 .include "cartridge/header.s"
 .include "cartridge/vectors.s"
 
-.include "interrupts/reset.s"
-.include "interrupts/nmi.s"
-
-.include "ppu.s"
-.include "input.s"
+.include "collision/rectangle_rectangle.s"
 
 .include "enemies/enemy_loader.s"
 .include "enemies/enemy_update.s"
 .include "enemies/enemy_collision.s"
-.include "collision/rectangle_rectangle.s"
 
 .include "gameplay/gameplay.s"
+
+.include "interrupts/reset.s"
+.include "interrupts/nmi.s"
+
+.include "level/level_loader.s"
+
+.include "memory/zeropage.s"
+
+.include "resources/resources.inc"
+
+.include "ppu.s"
+.include "input.s"
 
 .include "audio/famistudio_ca65.s"
 
@@ -44,50 +48,106 @@ MAIN_S = 1
     .include "resources/audio/testEffect.s"
 ; endsegment "RODATA"
 
+
 ; ==========================================
 ; MAIN GAME LOOP
 ; ==========================================
 .segment "CODE"
+    ; =============================
+    ; Start (Called once upon starting program)
+    ; =============================
+    .proc setup
+        ; Initiate Game State
+        lda #3
+        sta player_lives
 
-    .proc MainLoop
+        lda #0 ; TODO: Look into bitmasking this
+        sta game_state
+
+        ; Load starting level
+        lda #0
+        sta current_level
+        jsr load_current_level
+
+        ; lda #100
+        ; sta player_pos_x
+        ; sta player_pos_y
+        
+
+        ; ; ==========================================
+        ; ; Initialize enemies for Level 1
+        ; ; ==========================================
+        ; ;Load Level 1 Enemy Definitions
+        ; lda #<Level1Enemies
+        ; sta enemy_data_ptr
+
+        ; lda #>Level1Enemies
+        ; sta enemy_data_ptr+1
+        ; jsr LoadEnemies
+
+        rts
+    .endproc ; setup
+
+
+
+    ; =============================
+    ; Handle what gets called when each frame
+    ; =============================
+    .proc main
         ; Update game logic
-        @wait:
+        @wait_for_frame:
             ; Wait for NMI to signal the next frame.
             lda ppu_frame_ready
-            beq @wait
+            beq @wait_for_frame
         ;
 
-        ; Consume the frame signal.
         lda #0
-        sta ppu_frame_ready
+        sta ppu_frame_ready ; Reset signal
 
-        ; ONLY update if the game is playing
-        lda game_state
-        bne @SkipUpdates
+        ; TODO: Add paused state
+        lda game_state          ; ONLY update if the game is in playing state
+        bne @skip_to_drawing
 
         jsr read_input ; read controller input and change sprite position accordingly
+        jsr update
+
+        @skip_to_drawing:
+
+        jsr draw
+        
+        jmp main ; Infinitely repeat this process
+    .endproc
+
+
+
+    ; =============================
+    ; Handle frame by frame logic updates
+    ; =============================
+    .proc update
         jsr UpdateEnemies   ; Update all enemies
         jsr UpdateGameplay  ; Updates Gameplay logic
+    .endproc ; update
 
-    @SkipUpdates:
+
+
+    ; =============================
+    ; Draw on the screen
+    ; =============================
+    .proc draw
         ; Prepare the OAM buffer.
         jsr ppu_clear_oam
         
         ; Draw player
-        DRAW_SPRITE rectAX, rectAY, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
+        DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
 
-        ; Draw enemy 0 (horizontal movement)
-        DRAW_SPRITE enemy_x, enemy_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
 
-        ; Draw enemy 1 (vertical movement)
-        DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
-
-        ; Draw enemy 3 (circular movement)
-        DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
-
-        jmp MainLoop
-    .endproc
-
+        ; Draw enemies
+        ; TODO: loop sprite buffer, draw all enemies. 
+        DRAW_SPRITE enemy_x, enemy_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) ; Draw enemy 0 (horizontal movement)
+        DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 1 (vertical movement)       
+        DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 3 (circular movement)
+        rts
+    .endproc ; draw
 ; endsegment CODE
 
 .endif ; MAIN_S
