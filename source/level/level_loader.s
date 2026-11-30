@@ -87,11 +87,11 @@ LEVEL_LOADER_S = 1
 
     .proc load_current_level
         jsr ppu_disable ; Disable the ppu while loading
-
         jsr update_lvl_ptr
+        jsr ClearEnemies
 
         ldy #0  ; Byte index for level data
-         
+
         ; =============================
         ; Map loading
         ; =============================
@@ -125,6 +125,8 @@ LEVEL_LOADER_S = 1
         ; Enemy loading
         ; =============================
         ; Load enemy data low byte
+
+        
         lda (level_data_ptr), Y
         sta enemy_data_ptr
         iny
