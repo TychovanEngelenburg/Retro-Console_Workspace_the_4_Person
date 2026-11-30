@@ -41,6 +41,19 @@ MACROS_INC = 1
     jsr ppu_push_sprite
 .endmacro
 
+.macro DRAW_TEXT column, row, text_addr
+    ; Low byte
+    lda #<(text_addr)
+    sta ppu_text_ptr
+    ; High byte
+    lda #>(text_addr)
+    sta ppu_text_ptr + 1
+
+    ldx column
+    ldy row
+    jsr ppu_draw_text
+.endmacro
+
 
 ; ; =============================  
 ; ; LOAD_LEVEL(level_addr)

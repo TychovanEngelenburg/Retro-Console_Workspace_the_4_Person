@@ -140,6 +140,9 @@ LEVEL_LOADER_S = 1
         ; Update map background
         ; =============================
         jsr ppu_write_nametable
+        ; Draws the LIVES tag on every level.
+        ; Column, row, and the text variable you want to show
+        DRAW_TEXT #1, #1, text_lives
         jsr ppu_enable
         rts
 

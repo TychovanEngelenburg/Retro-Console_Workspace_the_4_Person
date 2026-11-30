@@ -23,11 +23,14 @@ RESOURCES_INC = 1
     .incbin "palettes/BackgroundPalette.pal"
 
     ; Sprite palettes
-    .byte $0f, $28, $16, $0f
+    .byte $22, $28, $16, $0f
     .byte $0f, $16, $11, $0f
     .byte $0f, $12, $1a, $0f
     .byte $0f, $38, $15, $0f
   ;
+  ; Text (Write the variable name and whatever text you want to write to the screen here)
+  ; If you would like to write a number afterwards, like LIVES: 3, you should write that in nmi.s, with the calculated end address of the text already drawn (example there)
+    text_lives: .asciiz "LIVES:"
 
 ; endsegment RODATA
 

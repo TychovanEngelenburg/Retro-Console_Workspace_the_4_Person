@@ -88,9 +88,9 @@ RESET_S = 1
     jsr famistudio_music_play
     
     jsr ppu_enable  ; Turn the PPU back on
-    
-    jsr setup
 
+    jsr setup
+    
     jmp main ; Automatically flows into forever
   .endproc
 
