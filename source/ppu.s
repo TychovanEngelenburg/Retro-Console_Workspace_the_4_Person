@@ -30,7 +30,11 @@ PPU_S = 1
     ; =============================
     ; Background drawing variables
     ; =============================
-    ppu_nametable_addr:   .res 2               
+    ppu_nametable_addr:   .res 2          
+
+    ; Text drawing variables
+    ppu_text_ptr: .res 2
+    ppu_tmp: .res 1
 
 
 
@@ -268,6 +272,45 @@ PPU_S = 1
 
         rts                        
     .endproc ; ppu_write_nametable
+
+    .proc ppu_draw_text
+        bit PPUSTATUS ; Reset PPUADR latch, the next write is treated as the high byte.
+
+        ; High byte = $20 + (row >> 3)
+        tya ; Copy the row (which is in y) to a
+        ; Row is now in a
+        ; Convert into tile coordinates by diving by 2, 3 times
+        lsr a
+        lsr a
+        lsr a
+        clc ; Clear the carry flag prior to addition
+        adc #$20 ; Gives the start of the nametable ($2000), which gives $20, $21, $22 or $23
+        sta PPUADDR ; Send the high byte to PPUADDR
+
+        ; Low byte = ((row & 7) << 5) | col
+        tya ; Copy the original row back into a
+        ; x32, x2^5
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a
+        stx ppu_tmp ; Save the column into a temporary variable because 6502 CPU can't perform ORA on X register.
+        ora ppu_tmp ; Combines A and column (ppu_tmp) into one byte
+        sta PPUADDR ; Sends the low byte to PPUADDR
+
+        ; Write characters until 0 byte
+        ldy #0 ; Reset y so we can use it as a loop index
+
+        @loop:
+            lda (ppu_text_ptr), y ; Read the 16-bit base address and add y to it, it then loads that character's byte into A
+            beq @done ; .asciiz automatically puts a 0 at the end of the string. When lda reads '0' the zero flag is set and it jumps out of the loop
+            sta PPUDATA ; Write the character in the PPUDATA, PPU automatically moves the cursor one tile to the right every write
+            iny ; Move to the next character in the string
+            bne @loop ; Go back to the top of the loop
+        @done:
+            rts
+    .endproc ; ppu_draw_text
 
 ; End segment CODE
 

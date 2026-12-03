@@ -34,6 +34,8 @@ PPUCTRL_NAMETABLE_2         = %00000010
 PPUCTRL_VRAM_INCREMENT_32   = %00000100
 PPUCTRL_SPRITE_TABLE_1      = %00001000
 PPUCTRL_BG_TABLE_1          = %00010000
+PPUCTRL_SPRITE_TABLE_1      = %00001000
+PPUCTRL_BG_TABLE_1          = %00010000
 PPUCTRL_SPRITE_SIZE_8X16    = %00100000
 ; PPUCTRL_MASTER_SLAVE      = %01000000 DO NOT USE. This is broken.
 PPUCTRL_NMI_ENABLED         = %10000000
@@ -98,6 +100,10 @@ SPRITE_SMILEY = 3
 ; =============================
 ; Background Tile IDs (Nametable 1 Id's)
 ; =============================
+TILE_SHIFT = 3                      ; 3 = 8px tiles, 4 = 16px tiles
+TILE_SIZE  = 1 << TILE_SHIFT                
+TILE_MASK  = ($FF - (TILE_SIZE - 1))      ; Masks out everything but the bits needed for tile size
+
 TILE_SHIFT = 3                      ; 3 = 8px tiles, 4 = 16px tiles
 TILE_SIZE  = 1 << TILE_SHIFT                
 TILE_MASK  = ($FF - (TILE_SIZE - 1))      ; Masks out everything but the bits needed for tile size

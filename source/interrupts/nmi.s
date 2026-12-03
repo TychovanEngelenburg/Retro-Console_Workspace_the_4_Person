@@ -18,6 +18,28 @@ NMI_S = 1
     pha
 
     jsr ppu_oam_dma  ; Copy sprite buffer to PPU.
+    ; Draw player lives row 1 column 8 ($2028)
+    ; $2000 + 32 + 8 = $2028
+    bit PPUSTATUS
+    ; Store the high byte
+    lda #$20
+    sta PPUADDR
+    ; Store the low byte
+    lda #$28
+    sta PPUADDR
+    ; Add '0' to the accumulator so it starts at the numbers and skips whatever characters are in front of the numbers in the tilesheet
+    lda player_lives
+    clc
+    adc #'0' ; Turn number into ascii tile ('0' = $30)
+    sta PPUDATA
+
+    ; Reset the scroll after writing ppu data!
+    lda #0
+    sta PPUSCROLL
+    sta PPUSCROLL
+    lda ppu_ppuctrl_shadow
+    sta PPUCTRL
+    
     jsr famistudio_update ; Update music and sfx once per frame.
 
     lda #1

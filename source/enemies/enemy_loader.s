@@ -87,6 +87,8 @@ ENEMY_LOADER_S = 1
 
 ; Level1Enemies:
 ;     .byte 3     ; Number of Enemies
+; Level1Enemies:
+;     .byte 3     ; Number of Enemies
 
 ;     ; Xpos, yPos, MovementType, Distance, Speed
 ;     .byte 160, 100, MOVE_HORIZONTAL, 40, 1
