@@ -81,21 +81,6 @@ ENEMY_LOADER_S = 1
 
 .endproc
 
-; ==========================================
-; Test enemy definitions for Level 1
-; ==========================================
-
-; Level1Enemies:
-;     .byte 3     ; Number of Enemies
-; Level1Enemies:
-;     .byte 3     ; Number of Enemies
-
-;     ; Xpos, yPos, MovementType, Distance, Speed
-;     .byte 160, 100, MOVE_HORIZONTAL, 40, 1
-;     .byte 60, 80,  MOVE_VERTICAL,   30, 2
-;     .byte 200, 120, MOVE_CIRCULAR,   20, 1
-
-
 .proc ClearEnemies
 
     ; Read the number of enemies

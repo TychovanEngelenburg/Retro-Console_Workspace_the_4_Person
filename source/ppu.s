@@ -273,6 +273,9 @@ PPU_S = 1
         rts                        
     .endproc ; ppu_write_nametable
 
+
+
+
     .proc ppu_draw_text
         bit PPUSTATUS ; Reset PPUADR latch, the next write is treated as the high byte.
 

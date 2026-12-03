@@ -18,6 +18,13 @@ NMI_S = 1
     pha
 
     jsr ppu_oam_dma  ; Copy sprite buffer to PPU.
+
+
+    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+    ; Why is this here and hardcoded:
+    ; TODO: Move to hud.s? 
+    ; This script should not handle anything game specific or directly set ppu data
+
     ; Draw player lives row 1 column 8 ($2028)
     ; $2000 + 32 + 8 = $2028
     bit PPUSTATUS
@@ -40,6 +47,9 @@ NMI_S = 1
     lda ppu_ppuctrl_shadow
     sta PPUCTRL
     
+    ;;;;;;;;;;;;;;;;;;;;
+
+
     jsr famistudio_update ; Update music and sfx once per frame.
 
     lda #1
