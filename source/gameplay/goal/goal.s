@@ -30,9 +30,19 @@ GOAL_S = 1
     ; Events
     ; =============================
     .proc event_goal_triggered
-        ; TODO:  Handle this in gamestate
-        jsr increase_level ; for debug purposes cycle to the next level
+        ; Advance to next level
+        jsr increase_level
+
+        ; If the final level was completed,
+        ; don't load another level
+        lda game_state
+        cmp #STATE_PLAYING
+        bne @Skip_Loading
+
         jsr load_current_level
+
+@Skip_Loading:
+    rts
    .endproc ; event_goal_triggered
     
 

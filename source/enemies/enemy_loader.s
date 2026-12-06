@@ -83,64 +83,21 @@ ENEMY_LOADER_S = 1
 
 .proc ClearEnemies
 
-    ; Read the number of enemies
-    ldy #0
-    lda (enemy_data_ptr), Y
-
-    ; limit the amount of possibly loaded enemies to zeropage's MAX_ENEMIES
-    cmp #(MAX_ENEMIES +1)
-    bcc @CountValid
-    lda #MAX_ENEMIES
-
-@CountValid:
+    ; No active enemies
+    lda #0
     sta enemy_count
 
-    ; X = enemy index
-    ; Y = position in enemy data
+    ; Move all enemy sprites offscreen
+    lda #$FF
     ldx #0
-    ldy #1
 
-@LoadNext:
-    cpx enemy_count
-    bcs @Done
-
-    ; Starting xPos
-    lda (enemy_data_ptr),Y
-    sta enemy_origin_x, X
-    sta enemy_x, X
-    iny
-
-    ; Starting yPos
-    lda $FF
-    sta enemy_origin_y, X
+@ClearNext:
     sta enemy_y, X
-    iny
 
-    ;Movement Type
-    lda (enemy_data_ptr), Y
-    sta enemy_type, X
-    iny
-
-    ; Movement Distance
-    lda (enemy_data_ptr), Y
-    sta enemy_distance, X
-    iny
-
-    ; Movement Speed
-    lda (enemy_data_ptr), Y
-    sta enemy_speed, X
-    iny
-
-    ; Reset Movement State
-    ;lda #0
-    ;sta enemy_direction, X
-    ;sta enemy_progress, X
-
-    ; Next Enemy
     inx
-    jmp @LoadNext
+    cpx #MAX_ENEMIES
+    bcc @ClearNext
 
-@Done:
     rts
 .endproc
 

@@ -108,6 +108,14 @@ TILE_WALKABLE     = 2
 TILE_START_FINISH = 3
 
 ; =============================
+; GAME STATES
+; =============================
+
+STATE_MENU      = 0
+STATE_PLAYING   = 1
+STATE_GAME_OVER = 2
+
+; =============================
 ; Player
 ; =============================
 PLAYER_HIT_WIDTH = 8

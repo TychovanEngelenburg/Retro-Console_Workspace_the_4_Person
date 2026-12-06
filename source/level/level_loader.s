@@ -43,8 +43,9 @@ LEVEL_LOADER_S = 1
     ; Events 
     ; =============================
     .proc event_last_level_reached
-        lda #0
-        sta current_level ; Loop back to first level
+        ; All levels completed
+        lda #STATE_GAME_OVER
+        sta game_state
 
         rts
     .endproc ; event_last_level_reached
