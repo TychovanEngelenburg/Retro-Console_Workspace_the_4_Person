@@ -35,7 +35,7 @@ NMI_S = 1
     lda #$28
     sta PPUADDR
     ; Add '0' to the accumulator so it starts at the numbers and skips whatever characters are in front of the numbers in the tilesheet
-    lda player_lives
+    lda player_deaths
     clc
     adc #'0' ; Turn number into ascii tile ('0' = $30)
     sta PPUDATA

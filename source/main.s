@@ -30,6 +30,7 @@ MAIN_S = 1
 .include "enemies/enemy_collision.s"
 
 .include "gameplay/gameplay.s"
+.include "gameplay/game_states.s"
 .include "gameplay/goal/goal.s"
 .include "gameplay/pickups/pickups.s"
 
@@ -83,16 +84,17 @@ MAIN_S = 1
         lda #0 ; Reset the accumulator
         jsr famistudio_music_play
 
-        ; Initiate Game State
-        lda #3
-        sta player_lives
-
-        lda #0 ; TODO: Look into bitmasking this
+        ; Initialize game state
+        lda #STATE_MENU
         sta game_state
 
-        ; Load starting level
+        ; Initialize counters
         lda #0
+        sta player_deaths
         sta current_level
+
+        ; Load the first level for now
+        ; (temporary until menu rendering is implemented)
         jsr load_current_level
 
         rts
@@ -114,18 +116,38 @@ MAIN_S = 1
         lda #0
         sta ppu_frame_ready ; Reset signal
 
-        ; TODO: Add paused state
-        lda game_state          ; ONLY update if the game is in playing state
-        bne @skip_to_drawing
+        ; Read controller in every state
+        jsr read_input
 
-        jsr read_input ; read controller input and change sprite position accordingly
+        ; Decide which state to update
+        lda game_state
+
+        cmp #STATE_MENU
+        beq @Menu
+
+        cmp #STATE_PLAYING
+        beq @Playing
+
+        cmp #STATE_GAME_OVER
+        beq @GameOver
+
+        jmp @Draw
+
+    @Menu:
+        jsr UpdateMenu
+        jmp @Draw
+
+    @Playing:
+        jsr update_player_input
         jsr update
+        jmp @Draw
 
-        @skip_to_drawing:
+    @GameOver:
+        jsr UpdateGameOver
 
+    @Draw:
         jsr draw
-        
-        jmp main ; Infinitely repeat this process
+        jmp main
     .endproc
 
 
@@ -137,8 +159,16 @@ MAIN_S = 1
         jsr UpdateEnemies   ; Update all enemies
         jsr UpdateGameplay  ; Updates Gameplay logic
 
+        ; Stop processing this frame if the player died
+        lda game_state
+        cmp #STATE_PLAYING
+        bne @Done
+
         jsr check_pickup_collisions
         jsr check_goal
+
+    @Done:
+        rts
 
     .endproc ; update
 
@@ -150,6 +180,12 @@ MAIN_S = 1
     .proc draw
         ; Prepare the OAM buffer.
         jsr ppu_clear_oam
+
+
+        lda game_state
+        cmp #STATE_PLAYING
+        beq @DrawLevel
+        jmp @Done
 
         @DrawLevel:            
             ; Draw player
@@ -165,10 +201,11 @@ MAIN_S = 1
             DRAW_SPRITE enemy_x+5, enemy_y+5, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
             DRAW_SPRITE enemy_x+6, enemy_y+6, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
             DRAW_SPRITE enemy_x+7, enemy_y+7, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+8, enemy_y+8, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        
+
             jsr draw_pickups
-        ;
+
+
+    @Done:
         rts
     .endproc ; draw
 ; endsegment CODE

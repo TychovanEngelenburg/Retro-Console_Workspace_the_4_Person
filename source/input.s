@@ -23,6 +23,14 @@ INPUT_S = 1
             rol buttons       ; shift carry into buttons
             bcc @read_input   ; if carry == 0
 
+            rts
+        .endproc
+
+
+        ; ==========================================
+        ; Handle player movement
+        ; ==========================================
+        .proc update_player_input
         ; Check if A was pressed this frame specifically
         lda buttons
         and #BUTTON_LEFT
