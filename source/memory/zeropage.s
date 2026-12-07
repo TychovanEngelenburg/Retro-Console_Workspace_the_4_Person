@@ -75,6 +75,7 @@ circularOffset:     .res 1
 ; GAMEPLAY
 ; ==========================================
 player_deaths:       .res 1
+; test_variable: .res 2 ;
 game_state:         .res 1
 
 .endif ; ZEROPAGE_S

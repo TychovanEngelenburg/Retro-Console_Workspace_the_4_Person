@@ -9,7 +9,7 @@
 PPU_S = 1
 
 .include "constants.inc"
-
+.include "macros.inc"
 
 
 .segment "ZEROPAGE"
@@ -35,6 +35,8 @@ PPU_S = 1
     ; Text drawing variables
     ppu_text_ptr: .res 2
     ppu_tmp: .res 1
+    ppu_num_lo: .res 1
+    ppu_num_hi: .res 1
 
 
 
@@ -76,10 +78,8 @@ PPU_S = 1
     .proc ppu_clear_nametable
         bit PPUSTATUS       ; Reset PPU address latch
 
-        lda #$20
-        sta PPUADDR     ; Write high byte of address ($2000)
-        lda #$00
-        sta PPUADDR     ; Write low byte of address ($2000)
+        ; store PPU adress -> $2000 (start of ppu control)
+        SET_PPUADDR PPUCTRL
 
         ldx #$04    ; Loop 4 times 256 bytes = 1024 bytes
         
@@ -118,11 +118,9 @@ PPU_S = 1
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
+
         ; store PPU adress -> $3F00 (start of palette RAM)
-        lda #$3f
-        sta PPUADDR   ; Write high byte PPU adress
-        lda #$00
-        sta PPUADDR   ; Write low byte PPU adress
+        SET_PPUADDR PALETTE_RAM
         
         ldx #0    ; X = 0 
         @loop:
@@ -274,10 +272,9 @@ PPU_S = 1
     .proc ppu_write_nametable
         ; Set PPUADDR to $2000 to write nametable
         bit PPUSTATUS     ; Reset PPUADR latch
-        lda #$20        ; Write high byte
-        sta PPUADDR     ;
-        lda #$00        ; Write low byte
-        sta PPUADDR     
+    
+        ; store PPU adress -> $2000 (start of ppu control)
+        SET_PPUADDR PPUCTRL
 
         ldx #4 ; page count left to copy; 4 x 256 = 1024
         ldy #0                 
@@ -297,10 +294,81 @@ PPU_S = 1
         rts                        
     .endproc ; ppu_write_nametable
 
+    ; Sets PPUADDR to X = col and Y = row
+    .proc ppu_set_cursor
+        bit PPUSTATUS ; Make sure the next write is the first write
+        tya ; Copy the row (which is in y) to a
+        ; Convert into tile coordinates
+        lsr
+        lsr
+        lsr
+        clc ; Clear the carry flag for addition
+        adc #$20 ; Add the start address
+        sta PPUADDR ; Store high byte
+
+        tya ; Copy the row (which is in y) to a
+        ; x32
+        asl
+        asl
+        asl
+        asl
+        asl
+        stx ppu_tmp ; Save the column into a temporary variable because 6502 cannot perform ORA on X
+        ora ppu_tmp ; Combines A and column into one byte
+        sta PPUADDR ; Store the low byte
+        rts
+    .endproc
+
+    ; X = column, Y = row, ppu_num_lo = value
+    .proc ppu_draw_8bit
+        jsr ppu_set_cursor ; Set the cursor at the correct ppu address
+        lda #0
+        sta ppu_num_hi ; Store the high byte in A
+        ldy #2 ; Start at the 100s (prints 3 digits)
+        jmp ppu_draw_digits
+    .endproc
+
+    ; X = column, Y = row, ppu_num_lo/hi = 16-bit value
+    .proc ppu_draw_16bit
+        jsr ppu_set_cursor ; Set the cursor at the correct ppu address
+        ldy #0 ; Start at 10000s (prints 5 digits)
+        jmp ppu_draw_digits
+    .endproc
+
+    .proc ppu_draw_digits
+        @next:
+            ldx #'0' ; Reset the value back to 0
+        @loop:
+            sec ; Set the carry flag for subtraction
+            lda ppu_num_lo ; Load the low byte
+            sbc pow10_lo, y ; Subtract value at index y in the table from A (Y = 4 => 10,000)
+            sta ppu_tmp ; Store the result in a temporary variable
+
+            ; No second SEC, only do that before the low byte.
+            lda ppu_num_hi ; Load the high byte
+            sbc pow10_hi, y ; Subtract value at index y in the table from A (Y = 4 => 10,000)
+            bcc @draw_digit
+
+            sta ppu_num_hi ; Put the result of the subtraction in the real value
+            lda ppu_tmp ; Bring back the result of the low byte
+            sta ppu_num_lo ; Put the result of the subtraction in the real value
+            inx ; Increment the digit
+            bne @loop
+        @draw_digit:
+            stx PPUDATA ; Push the digit to the ppu
+            iny ; Increment y
+            cpy #4
+            bne @next ; if Y hasn't reached the final digit, continue to the next
+
+            lda ppu_num_lo
+            clc ; Clear the carry flag for addition
+            adc #'0'
+            sta PPUDATA
+            rts
+    .endproc
 
 
-
-
+    ; Unused right now, I don't know if we will use this in the future?
     .proc ppu_draw_text
         bit PPUSTATUS ; Reset PPUADR latch, the next write is treated as the high byte.
 
