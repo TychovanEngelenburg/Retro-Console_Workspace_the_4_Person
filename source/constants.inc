@@ -3,178 +3,197 @@
 ; constants and bit-masks.
 ;
 ; Contributors: 
-; Tycho van E. 
+; Georgi Georgiev, Tycho van E. 
 ; =============================
 
 .ifndef CONSTANTS_INC ; Include guard
 CONSTANTS_INC = 1
 
 
-
 ; =============================
 ; PPU Registers
 ; =============================
-PPUCTRL   = $2000
-PPUMASK   = $2001
-PPUSTATUS = $2002
-OAMADDR   = $2003
-PPUSCROLL = $2005
-PPUADDR   = $2006
-PPUDATA   = $2007
+    PPUCTRL   = $2000
+    PPUMASK   = $2001
+    PPUSTATUS = $2002
+    OAMADDR   = $2003
+    PPUSCROLL = $2005
+    PPUADDR   = $2006
+    PPUDATA   = $2007
 
-OAMDMA    = $4014
-
-
-
-; =============================
-; PPUCTRL Masks
-; =============================
-PPUCTRL_NAMETABLE_1         = %00000001
-PPUCTRL_NAMETABLE_2         = %00000010
-PPUCTRL_VRAM_INCREMENT_32   = %00000100
-PPUCTRL_SPRITE_TABLE_1      = %00001000
-PPUCTRL_BG_TABLE_1          = %00010000
-PPUCTRL_SPRITE_SIZE_8X16    = %00100000
-; PPUCTRL_MASTER_SLAVE      = %01000000 DO NOT USE. This is broken.
-PPUCTRL_NMI_ENABLED         = %10000000
+    OAMDMA    = $4014
+;
 
 
 
 ; =============================
-; PPUMASK Masks
+; PPU masks
 ; =============================
-PPUMASK_GRAYSCALE         = %00000001
-PPUMASK_SHOW_BG_LEFT      = %00000010
-PPUMASK_SHOW_SPRITES_LEFT = %00000100
-PPUMASK_SHOW_BACKGROUND   = %00001000
-PPUMASK_SHOW_SPRITES      = %00010000
-PPUMASK_EMPHASIZE_RED     = %00100000
-PPUMASK_EMPHASIZE_GREEN   = %01000000
-PPUMASK_EMPHASIZE_BLUE    = %10000000
+
+    ; PPUCTRL Masks
+    PPUCTRL_NAMETABLE_1         = %00000001
+    PPUCTRL_NAMETABLE_2         = %00000010
+    PPUCTRL_VRAM_INCREMENT_32   = %00000100
+    PPUCTRL_SPRITE_TABLE_1      = %00001000
+    PPUCTRL_BG_TABLE_1          = %00010000
+    PPUCTRL_SPRITE_SIZE_8X16    = %00100000
+    ; PPUCTRL_MASTER_SLAVE      = %01000000 DO NOT USE. This is broken.
+    PPUCTRL_NMI_ENABLED         = %10000000
+
+    ; PPUMASK Masks
+    PPUMASK_GRAYSCALE         = %00000001
+    PPUMASK_SHOW_BG_LEFT      = %00000010
+    PPUMASK_SHOW_SPRITES_LEFT = %00000100
+    PPUMASK_SHOW_BACKGROUND   = %00001000
+    PPUMASK_SHOW_SPRITES      = %00010000
+    PPUMASK_EMPHASIZE_RED     = %00100000
+    PPUMASK_EMPHASIZE_GREEN   = %01000000
+    PPUMASK_EMPHASIZE_BLUE    = %10000000
+
+    ; PPUSTATUS Masks
+    PPUSTATUS_VBLANK         = %10000000
+    PPUSTATUS_SPRITE_ZERO     = %01000000
+    PPUSTATUS_SPRITE_OVERFLOW = %00100000
+;
 
 
 
 ; =============================
-; PPUSTATUS Masks
+; APU (Startup and control)
 ; =============================
-PPUSTATUS_VBLANK         = %10000000
-PPUSTATUS_SPRITE_ZERO     = %01000000
-PPUSTATUS_SPRITE_OVERFLOW = %00100000
+    APU_DMC     = $4010
+    APUSTATUS   = $4015
+    APU_FRAME   = $4017
+
+    ; APU Masks
+    APU_FRAME_IRQ_DISABLE = %01000000  ; $40 - Disable frame IRQ (4-step mode)
+    APU_DMC_IRQ_DISABLE   = %00000000  ; $00 - Disable DMC IRQ and looping
+    APU_SILENCE_ALL       = %00000000  ; $00 - Disable all 5 audio channels
+;
 
 
 
 ; =============================
-; APU / Controller
+; Controller
 ; =============================
-APU_DMC     = $4010
-APUSTATUS   = $4015
-APU_FRAME   = $4017
+    ; Registers
+    CONTROLLER1 = $4016
+    CONTROLLER2 = $4017
+    ; CONTROLLER3 = $4016   ; Only relevant for FourScore
+    ; CONTROLLER4 = $4017   ; Only relevant for FourScore
 
-CONTROLLER1 = $4016
-CONTROLLER2 = $4017
-; CONTROLLER3 = $4016   ; Only relevant for FourScore
-; CONTROLLER4 = $4017   ; Only relevant for FourScore
+    ; Button Masks
+    BUTTON_A      = %10000000
+    BUTTON_B      = %01000000
+    BUTTON_SELECT = %00100000
+    BUTTON_START  = %00010000
+    BUTTON_UP     = %00001000
+    BUTTON_DOWN   = %00000100
+    BUTTON_LEFT   = %00000010
+    BUTTON_RIGHT  = %00000001
+;
 
 
 
 ; =============================
 ; Screen Dimensions
 ; =============================
-SCREEN_WIDTH  = 255 ; CANT BE 256 DUE TO OVERFLOW!!!!!!!
-SCREEN_HEIGHT = 240
+    SCREEN_WIDTH  = 255 ; CANT BE 256 DUE TO OVERFLOW!!!!!!!
+    SCREEN_HEIGHT = 240
 
-SCREEN_TILE_WIDTH  = 32
-SCREEN_TILE_HEIGHT = 30
+    SCREEN_TILE_WIDTH  = 32
+    SCREEN_TILE_HEIGHT = 30
+;
+
+
+
+; =============================
+; OAM
+; =============================
+    OAM_SPRITE_SIZE = 4
+    OAM_MAX_SPRITES = 64
+    
+    ; Oam data byte offsets 
+    ; (so OAM buffer location + this value is the location of the desired data)
+    OAM_Y          = 0  
+    OAM_TILE       = 1 
+    OAM_ATTRIBUTES = 2
+    OAM_X          = 3
+;
+
 
 
 ; =============================
-; SPRITE IDs (Nametable 0 Id's)
+; Nametable/Sprites/
 ; =============================
-SPRITE_EMPTY  = 0
-SPRITE_SQUARE = 1
-SPRITE_CIRCLE = 2
-SPRITE_SMILEY = 3
+    TILE_SHIFT = 3                          ; 3 = 8px tiles, 4 = 16px tiles (How many bitshifts to convert tile grid pos to pixel and vice versa)
+    TILE_SIZE  = 1 << TILE_SHIFT            ; Actual pixel size value per tile            
+    TILE_MASK  = ($FF - (TILE_SIZE - 1))    ; Masks out everything but the bits needed for tile size
 
-; =============================
-; Background Tile IDs (Nametable 1 Id's)
-; =============================
-TILE_SHIFT = 3                      ; 3 = 8px tiles, 4 = 16px tiles
-TILE_SIZE  = 1 << TILE_SHIFT                
-TILE_MASK  = ($FF - (TILE_SIZE - 1))      ; Masks out everything but the bits needed for tile size
+    ; Sprite Attribute Masks
+    SPRITE_FLIP_VERTICAL   = %10000000
+    SPRITE_FLIP_HORIZONTAL = %01000000
+    SPRITE_PRIORITY_BG     = %00100000
 
-TILE_EMPTY        = 0
-TILE_WALL         = 1
-TILE_WALKABLE     = 2
-TILE_START_FINISH = 3
+    SPRITE_PALETTE_0       = %00000000
+    SPRITE_PALETTE_1       = %00000001
+    SPRITE_PALETTE_2       = %00000010
+    SPRITE_PALETTE_3       = %00000011
+
+
+    ; Sprite Tile IDs (Nametable 0 Id's)
+    SPRITE_EMPTY  = 0
+    SPRITE_SQUARE = 1
+    SPRITE_CIRCLE = 2
+    SPRITE_SMILEY = 3
+
+    ; Background Tile IDs (Nametable 1 Id's)
+    TILE_EMPTY        = 0
+    TILE_WALL         = 1
+    TILE_WALKABLE     = 2
+    TILE_START_FINISH = 3
+;
+
+
 
 ; =============================
 ; Player
 ; =============================
-PLAYER_HIT_WIDTH = 8
-PLAYER_HIT_HEIGHT = 8
-PLAYER_HIT_OFFSET_X = 0
-PLAYER_HIT_OFFSET_Y = 0
+    ; Hitbox
+    PLAYER_HIT_WIDTH = 8
+    PLAYER_HIT_HEIGHT = 8
+    PLAYER_HIT_OFFSET_X = 0
+    PLAYER_HIT_OFFSET_Y = 0
 
-PLAYER_SPEED = 1
-PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
+    ; Movement
+    PLAYER_SPEED = 1
+    PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
+;
+
 
 
 ; =============================
 ; Pickups
 ; =============================
-MAX_PICKUPS         = 4
-PICKUP_HIT_WIDTH    = 6
-PICKUP_HIT_HEIGHT   = 6
-PICKUP_HIT_OFFSET_X = 1
-PICKUP_HIT_OFFSET_Y = 1
+    MAX_PICKUPS         = 4
+
+    ; Hitbox
+    PICKUP_HIT_WIDTH    = 6
+    PICKUP_HIT_HEIGHT   = 6
+    PICKUP_HIT_OFFSET_X = 1
+    PICKUP_HIT_OFFSET_Y = 1
+;
+
+
 
 ; =============================
 ; Enemies
 ; =============================
-MAX_ENEMIES = 8
+    MAX_ENEMIES = 8
 
-;how enemies can move/ Enemy Movement Types
-MOVE_HORIZONTAL = 0
-MOVE_VERTICAL   = 1
-MOVE_CIRCULAR   = 2
-
-; =============================
-; Sprite / OAM
-; =============================
-OAM_SPRITE_SIZE = 4
-OAM_MAX_SPRITES = 64
-
-OAM_Y          = 0
-OAM_TILE       = 1
-OAM_ATTRIBUTES = 2
-OAM_X          = 3
-
-
-
-; =============================
-; Sprite Attribute Masks
-; =============================
-SPRITE_FLIP_VERTICAL   = %10000000
-SPRITE_FLIP_HORIZONTAL = %01000000
-SPRITE_PRIORITY_BG     = %00100000
-
-SPRITE_PALETTE_0       = %00000000
-SPRITE_PALETTE_1       = %00000001
-SPRITE_PALETTE_2       = %00000010
-SPRITE_PALETTE_3       = %00000011
-
-
-
-; =============================
-; Controller Button Masks
-; =============================
-BUTTON_A      = %10000000
-BUTTON_B      = %01000000
-BUTTON_SELECT = %00100000
-BUTTON_START  = %00010000
-BUTTON_UP     = %00001000
-BUTTON_DOWN   = %00000100
-BUTTON_LEFT   = %00000010
-BUTTON_RIGHT  = %00000001
-
+    ;how enemies can move/ Enemy Movement Types
+    MOVE_HORIZONTAL = 0
+    MOVE_VERTICAL   = 1
+    MOVE_CIRCULAR   = 2
+;
 .endif ; CONSTANTS_INC

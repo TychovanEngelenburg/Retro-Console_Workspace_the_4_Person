@@ -30,7 +30,7 @@ RESET_S = 1
     cld   ; Disable decimal mode
 
     ; disable APU frame IRQ
-    ldx #$40
+    ldx APU_DMC_IRQ_DISABLE
     stx APU_FRAME   ; disable APU frame IRQ
 
     ; Set stack pointer to its starting value
@@ -44,9 +44,10 @@ RESET_S = 1
     jsr ppu_disable       ; Turn off the PPU       
     jsr ppu_wait_vblank   ; Wait for vblank so nothing ppu related is happening anymore
 
-
+    ; Clear all ram, this can't be a process because stack is wiped (so return adress would be lost)
+    ; There is also currently no further need for clearing all ram other than at reset to prepare the project.
+    lda #$00      ; A = 0, all memory in ram will be set to this (X is still 0)
     @clear_ram: 
-      lda #$00      ; A = 0, all memory i nram will be set to this (X is still 0)
       sta $0000, x  ; zero page
       sta $0100, x  ; stack
       sta $0200, x  ; oam buffer (cleared properly later)
@@ -60,7 +61,6 @@ RESET_S = 1
       bne @clear_ram  ; if x != 0 continue loop (x wraps as unsigned byte)
     ;
 
-    ; jsr clear_ram  ; Clear all ram 
 
     jsr ppu_wait_vblank   ; Wait until another vblank for the PPU to be ready
 
@@ -83,30 +83,6 @@ RESET_S = 1
 
     jmp main ; Automatically flows into forever
   .endproc ; reset_handler
-
-; TODO: Look into why this doesnt work
-  ; ; =============================
-  ; ; Clear ALL internal RAM.
-  ; ; This takes a while 
-  ; ; =============================
-  ; .proc clear_ram
-  ;   @clear_ram: 
-  ;     lda #$00      ; A = 0, all memory i nram will be set to this (X is still 0)
-  ;     sta $0000, x  ; zero page
-  ;     sta $0100, x  ; stack
-  ;     sta $0200, x  ; oam buffer (cleared properly later)
-  ;     sta $0300, x  ; general RAM
-  ;     sta $0400, x
-  ;     sta $0500, x
-  ;     sta $0600, x
-  ;     sta $0700, x
-
-  ;     inx
-  ;     bne @clear_ram  ; if x != 0 continue loop (x wraps as unsigned byte)
-  ;   ;
-
-  ;   rts
-  ; .endproc ; clear_ram
 
 ; endsegment CODE
 

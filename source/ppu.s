@@ -2,7 +2,7 @@
 ; Management script that controls the ppu.
 ;
 ; Contributors: 
-; Tycho van E. 
+; Tim Strobbe, Tycho van E. 
 ; =============================
 
 .ifndef PPU_S ; Include guard
@@ -57,7 +57,9 @@ PPU_S = 1
 
 
 .segment "CODE"
+    ; =============================
     ; Turn off NMI and rendering.
+    ; =============================
     .proc ppu_disable
         lda #0
         sta PPUCTRL   ; NMI off
@@ -65,6 +67,12 @@ PPU_S = 1
         rts
     .endproc    ; ppu_off
 
+
+
+
+    ; =============================
+    ; Wipe ppu nametable ram
+    ; =============================
     .proc ppu_clear_nametable
         bit PPUSTATUS       ; Reset PPU address latch
 
@@ -92,6 +100,10 @@ PPU_S = 1
 
 
 
+    ; =============================
+    ; Hold until the start of next vblank is detected
+    ; (using PPU status vblank flag).
+    ; =============================
     .proc ppu_wait_vblank
         bit PPUSTATUS         ; Copy bit 7 (vblank flag) into N
         bpl ppu_wait_vblank   ; if N != 0 go to ppu_wait_vblank
@@ -100,7 +112,9 @@ PPU_S = 1
 
 
 
+    ; =============================
     ; Copy 32 bytes of PaletteData to $3F00. Rendering must be off
+    ; =============================
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
@@ -125,7 +139,9 @@ PPU_S = 1
 
 
 
+    ; =============================
     ; Turn on NMI and sprite rendering
+    ; =============================
     .proc ppu_enable
         bit PPUSTATUS     ; Reset the address latch
 
@@ -147,11 +163,11 @@ PPU_S = 1
 
 
 
-    ; =============================
     ; Sprite drawing and OAM
-    ; =============================
 
+    ; =============================
     ; Move all 64 sprites in the oam buffer below the visible screen
+    ; =============================
     .proc ppu_clear_oam
         lda #$0  ; A = 255
         ldx #0    ; X = 0
@@ -169,7 +185,9 @@ PPU_S = 1
 
 
 
+    ; =============================
     ; Clears the old sprites and resets the next free slot.
+    ; =============================
     .proc ppu_clear_sprite_index
         lda #0              ; A = 0
         sta ppu_sprite_offset    ; Reset sprite offset
@@ -179,13 +197,15 @@ PPU_S = 1
     .endproc
 
 
-    
+
+    ; =============================
     ; Draw one sprite based on variables:
     ; spriteX     = horizontal position
     ; spriteY     = vertical position
     ; spriteTile  = tile index
     ; spriteAttr  = palette and sprite attributes
     ; Each call automatically adcances to the next available OAM slot
+    ; =============================
     .proc ppu_push_sprite
         lda ppu_sprite_count 
         cmp #OAM_MAX_SPRITES
@@ -226,8 +246,10 @@ PPU_S = 1
 
 
 
+    ; =============================
     ; Copy OAM buffer to PPU. 
     ; Call at the start of nmi
+    ; =============================
     .proc ppu_oam_dma
         lda #$00      ; Set OAMADDR to 0   
         sta OAMADDR   
@@ -240,13 +262,15 @@ PPU_S = 1
 
 
 
-    ; =============================
     ; Background drawing and Nametables
-    ; =============================
 
+    ; =============================
+    ; Load the selected nametable into the ppu
+    ;
     ; Before calling: 
     ;   map_selected_addr must point at the level you want to draw
     ;   Turn off ppu (jsr ppu_disable). Do not forget to turn it back on
+    ; =============================
     .proc ppu_write_nametable
         ; Set PPUADDR to $2000 to write nametable
         bit PPUSTATUS     ; Reset PPUADR latch
@@ -272,6 +296,7 @@ PPU_S = 1
 
         rts                        
     .endproc ; ppu_write_nametable
+
 
 
 
