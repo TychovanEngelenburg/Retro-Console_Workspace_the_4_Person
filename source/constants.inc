@@ -21,6 +21,7 @@ CONSTANTS_INC = 1
     PPUADDR   = $2006
     PPUDATA   = $2007
 
+    PALETTE_RAM = $3F00
     OAMDMA    = $4014
 ;
 
@@ -51,7 +52,7 @@ CONSTANTS_INC = 1
     PPUMASK_EMPHASIZE_BLUE    = %10000000
 
     ; PPUSTATUS Masks
-    PPUSTATUS_VBLANK         = %10000000
+    PPUSTATUS_VBLANK            = %10000000
     PPUSTATUS_SPRITE_ZERO     = %01000000
     PPUSTATUS_SPRITE_OVERFLOW = %00100000
 ;
@@ -177,7 +178,7 @@ STATE_GAME_OVER = 2
 
     ; Movement
     PLAYER_SPEED = 1
-    PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
+    PLAYER_SPEED_SUBP = 0   ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
 ;
 
 

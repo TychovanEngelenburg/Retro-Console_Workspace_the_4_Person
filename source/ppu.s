@@ -9,7 +9,7 @@
 PPU_S = 1
 
 .include "constants.inc"
-
+.include "macros.inc"
 
 
 .segment "ZEROPAGE"
@@ -76,10 +76,8 @@ PPU_S = 1
     .proc ppu_clear_nametable
         bit PPUSTATUS       ; Reset PPU address latch
 
-        lda #$20
-        sta PPUADDR     ; Write high byte of address ($2000)
-        lda #$00
-        sta PPUADDR     ; Write low byte of address ($2000)
+        ; store PPU adress -> $2000 (start of ppu control)
+        SET_PPUADDR PPUCTRL
 
         ldx #$04    ; Loop 4 times 256 bytes = 1024 bytes
         
@@ -118,11 +116,9 @@ PPU_S = 1
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
+
         ; store PPU adress -> $3F00 (start of palette RAM)
-        lda #$3f
-        sta PPUADDR   ; Write high byte PPU adress
-        lda #$00
-        sta PPUADDR   ; Write low byte PPU adress
+        SET_PPUADDR PALETTE_RAM
         
         ldx #0    ; X = 0 
         @loop:
@@ -274,10 +270,9 @@ PPU_S = 1
     .proc ppu_write_nametable
         ; Set PPUADDR to $2000 to write nametable
         bit PPUSTATUS     ; Reset PPUADR latch
-        lda #$20        ; Write high byte
-        sta PPUADDR     ;
-        lda #$00        ; Write low byte
-        sta PPUADDR     
+    
+        ; store PPU adress -> $2000 (start of ppu control)
+        SET_PPUADDR PPUCTRL
 
         ldx #4 ; page count left to copy; 4 x 256 = 1024
         ldy #0                 

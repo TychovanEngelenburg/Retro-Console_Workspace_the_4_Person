@@ -37,7 +37,19 @@ MACROS_INC = 1
     sta ppu_sprite_y
 
     jsr ppu_push_sprite
-.endmacro
+.endmacro ; DRAW_SPRITE
+
+
+
+; =============================  
+; Set the PPUADDR to the given 16 bit adress
+; =============================  
+.macro SET_PPUADDR adress
+    lda #>adress
+    sta PPUADDR     ; Write high byte
+    lda #<adress
+    sta PPUADDR     ; Write low byte 
+.endmacro ; SET_PPUADDR
 
 
 
