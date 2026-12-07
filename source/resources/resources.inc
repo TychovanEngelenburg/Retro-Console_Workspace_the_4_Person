@@ -14,7 +14,8 @@ RESOURCES_INC = 1
 
   ; Nametables
   WorldMap1:  .incbin "nametables/world1.nam"       
-  WorldMap2:  .incbin "nametables/world2.nam"       
+  WorldMap2:  .incbin "nametables/world2.nam"  
+  WorldMap3:  .incbin "nametables/world3.nam" 
 
 
   ; Palettes
