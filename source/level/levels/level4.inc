@@ -19,22 +19,32 @@ LEVEL_4_INC = 1
     ;
 
     Level4Enemies:
-        .byte 2  ; Number of Enemies
+        .byte 12  ; Number of Enemies
 
         ; Enemy definitions
         .byte 8*8, 10*8, MOVE_CIRCULAR, 30, 3
         .byte 8*8, 15*8, MOVE_HORIZONTAL, 30, 2
+        .byte 8*8, 20*8, MOVE_CIRCULAR, 30, 3
+        .byte 8*8, 25*8, MOVE_HORIZONTAL, 30, 2
+        .byte 16*8, 10*8, MOVE_CIRCULAR, 30, 3
+        .byte 16*8, 15*8, MOVE_VERTICAL, 30, 2
+        .byte 16*8, 20*8, MOVE_CIRCULAR, 30, 3
+        .byte 16*8, 25*8, MOVE_VERTICAL, 30, 2
+        .byte 24*8, 10*8, MOVE_CIRCULAR, 30, 3
+        .byte 24*8, 15*8, MOVE_HORIZONTAL, 30, 2
+        .byte 24*8, 20*8, MOVE_CIRCULAR, 30, 3
+        .byte 24*8, 25*8, MOVE_HORIZONTAL, 30, 2
 
         
     ;
 
     Level4Pickups:
         ; Number of pickups
-        .byte 6
+        .byte 4
         .byte 16*8, 9*8
-        .byte 16*8, 12*8
-        .byte 16*8, 15*8
-        .byte 16*8, 18*8
+        .byte 16*8, 17*8
+        .byte 16*8, 25*8
+        .byte 16*8, 2*8
 
 
     ;
