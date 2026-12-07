@@ -25,6 +25,8 @@ TIMER_S = 1
         bne @NoUpdateSeconds
 
         @PerSecond:
+            lda #0
+            sta frame_count
 
             clc
             lda current_time    ; Load low byte

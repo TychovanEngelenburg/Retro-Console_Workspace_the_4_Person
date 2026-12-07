@@ -2,6 +2,8 @@
 NMI_S = 1
 
 .include "constants.inc"
+.include "gameplay/timer.s"
+.include "macros.inc"
 
   ; =============================
   ; NMI (Non Maskable Interrupt)
@@ -26,7 +28,7 @@ NMI_S = 1
     ; This script should not handle anything game specific or directly set ppu data
 
     DRAW_STAT #$1, #$1, player_deaths
-    DRAW_STAT_16 #$1, #$2, test_variable
+    DRAW_STAT_16 #$1, #$2, current_time 
     
     ; THIS IS IMPORTANT BECAUSE OF TEXT DRAWING!!!!!
     ; Reset the scroll after writing ppu data!
