@@ -39,8 +39,25 @@ MACROS_INC = 1
     jsr ppu_push_sprite
 .endmacro
 
+.macro DRAW_STAT startColumn, startRow, stat
+    lda stat ; Load the desired stat's value into A
+    sta ppu_num_lo ; Store that value in the low byte
+    ldx startColumn ; Store the column in X
+    ldy startRow ; Store the row in Y
+    jsr ppu_draw_8bit
+.endmacro
 
+.macro DRAW_STAT_16 startColumn, startRow, stat
+    lda stat ; Load the desired stat's low byte value into A
+    sta ppu_num_lo ; Store that value into the low byte
+    lda stat + 1 ; Load the desired stat's high byte value into A
+    sta ppu_num_hi ; Store that value into the hight byte
+    ldx startColumn ; Store the column in X
+    ldy startRow ; Store the row in Y
+    jsr ppu_draw_16bit
+.endmacro
 
+; Unused right now, I don't know if we will use this in the future?
 .macro DRAW_TEXT column, row, text_addr
     ; Low byte
     lda #<(text_addr)
