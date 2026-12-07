@@ -14,7 +14,7 @@ PICKUP_LOADER_S = 1
 
 
 .segment "ZEROPAGE"
-    ; number of enemies currently loaded
+    ; number of pickups currently loaded
     pickup_count: .res 1
 
     ; current positions pickups
@@ -46,11 +46,11 @@ PICKUP_LOADER_S = 1
         @LoopActive:
             ; Check if loop is still in range
             cpx #MAX_PICKUPS
-            bcs @Done   ; Exit loop
+            bcs @Done   
 
             ; Check if this pickup is meant to be active
             cpx pickup_count
-            bcs @LoopInactive   ; Switch to setting up inactive pickups
+            bcs @LoopInactive 
 
 
             ; Set pickup xPos
@@ -117,9 +117,10 @@ PICKUP_LOADER_S = 1
         @PickupLoop:
             ; Check if still within looping range
             cpx #MAX_PICKUPS
-            bcs @Done   
+            bcs @Done  ; x >= max pickups == carry set
+
             cpx pickup_count
-            bcs @Done
+            bcs @Done ; x >=  pickup_count == carry set
 
             ; Skip inactive pickups
             lda pickup_pos_y, x
@@ -169,13 +170,18 @@ PICKUP_LOADER_S = 1
 
         @DrawPickups:
             ; Check if still within looping range
+            cpx #MAX_PICKUPS
+            bcs @Done
+            
             cpx pickup_count
             bcs @Done
-
+            
             ; Skip inactive pickups
             lda pickup_pos_y, x
             cmp #$FF    ; Y position 255 == offscreen/inactive 
             beq @NextPickup
+            
+
 
             ; Use ppu_sprite as a proxy variable. This means it will later
             ; be set to itself in the DRAW_SPRITE macro and cost performance.
@@ -186,13 +192,17 @@ PICKUP_LOADER_S = 1
                 sta ppu_sprite_y
             ;
 
+            txa
+            pha
             DRAW_SPRITE ppu_sprite_x, ppu_sprite_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_3)
+            pla
+            tax
 
             ; Go back to loop start, x++
             @NextPickup:
-                inx
-                jmp @DrawPickups
-            ;
+            inx
+            jmp @DrawPickups
+            
         ;
 
         @Done:
