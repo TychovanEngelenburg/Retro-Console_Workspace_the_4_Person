@@ -25,21 +25,10 @@ NMI_S = 1
     ; TODO: Move to hud.s? 
     ; This script should not handle anything game specific or directly set ppu data
 
-    ; Draw player lives row 1 column 8 ($2028)
-    ; $2000 + 32 + 8 = $2028
-    bit PPUSTATUS
-    ; Store the high byte
-    lda #$20
-    sta PPUADDR
-    ; Store the low byte
-    lda #$28
-    sta PPUADDR
-    ; Add '0' to the accumulator so it starts at the numbers and skips whatever characters are in front of the numbers in the tilesheet
-    lda player_deaths
-    clc
-    adc #'0' ; Turn number into ascii tile ('0' = $30)
-    sta PPUDATA
-
+    DRAW_STAT #$1, #$1, player_deaths
+    DRAW_STAT_16 #$1, #$2, test_variable
+    
+    ; THIS IS IMPORTANT BECAUSE OF TEXT DRAWING!!!!!
     ; Reset the scroll after writing ppu data!
     lda #0
     sta PPUSCROLL

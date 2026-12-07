@@ -14,7 +14,11 @@ RESOURCES_INC = 1
 
   ; Nametables
   WorldMap1:  .incbin "nametables/world1.nam"       
-  WorldMap2:  .incbin "nametables/world2.nam"       
+  WorldMap2:  .incbin "nametables/world2.nam"     
+
+  ; Powers of 10 table
+  pow10_lo: .byte <10000, <1000, <100, <10
+  pow10_hi: .byte >10000, >1000, >100, >10  
 
 
   ; Palettes
