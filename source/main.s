@@ -201,6 +201,10 @@ MAIN_S = 1
             DRAW_SPRITE enemy_x+5, enemy_y+5, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
             DRAW_SPRITE enemy_x+6, enemy_y+6, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
             DRAW_SPRITE enemy_x+7, enemy_y+7, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
+            DRAW_SPRITE enemy_x+8, enemy_y+8, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
+            DRAW_SPRITE enemy_x+9, enemy_y+9, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
+            DRAW_SPRITE enemy_x+10, enemy_y+10, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
+            DRAW_SPRITE enemy_x+11, enemy_y+11, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
 
             jsr draw_pickups
 

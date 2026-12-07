@@ -19,15 +19,20 @@ LEVEL_3_INC = 1
     ;
 
     Level3Enemies:
-        .byte 4  ; Number of Enemies
+        .byte 9  ; Number of Enemies
 
         ; Enemy definitions
         .byte 10*8, 14*8, MOVE_VERTICAL, 40, 1
-        .byte 10*8, 18*8, MOVE_VERTICAL, 40, 1
-        .byte 9*8,  24*8, MOVE_VERTICAL, 40, 1
-        .byte 9*8,  20*8, MOVE_VERTICAL, 40, 1
+        .byte 9*8, 18*8, MOVE_VERTICAL, 40, 1
+        .byte 10*8,  6*8, MOVE_VERTICAL, 40, 1
+        .byte 9*8,  10*8, MOVE_VERTICAL, 40, 1
         .byte 22*8, 14*8, MOVE_VERTICAL, 40, 1
         .byte 22*8, 18*8, MOVE_VERTICAL, 40, 1
+        .byte 23*8, 19*8, MOVE_CIRCULAR, 40, 3
+        .byte 16*8, 10*8, MOVE_CIRCULAR, 40, 3
+        .byte 5*8, 23*8, MOVE_CIRCULAR, 30, 3
+
+
     ;
 
     Level3Pickups:

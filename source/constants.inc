@@ -183,7 +183,7 @@ STATE_GAME_OVER = 2
 ; =============================
 ; Pickups
 ; =============================
-    MAX_PICKUPS         = 4
+    MAX_PICKUPS         = 6
 
     ; Hitbox
     PICKUP_HIT_WIDTH    = 6
@@ -197,7 +197,7 @@ STATE_GAME_OVER = 2
 ; =============================
 ; Enemies
 ; =============================
-    MAX_ENEMIES = 8
+    MAX_ENEMIES = 12
 
     ;how enemies can move/ Enemy Movement Types
     MOVE_HORIZONTAL = 0
