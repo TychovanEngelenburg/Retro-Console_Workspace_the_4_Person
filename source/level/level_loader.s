@@ -10,6 +10,7 @@ LEVEL_LOADER_S = 1
 
 .include "level/levels/level1.inc"
 .include "level/levels/level2.inc"
+.include "level/levels/level3.inc"
 
 .include "gameplay/pickups/pickups.s"
 .include "enemies/enemy_loader.s"
@@ -20,11 +21,13 @@ LEVEL_LOADER_S = 1
 
     LevelTable:
         ; Count of how many levels are included
-        .byte 2     ; Count    
+        .byte 3     ; Count    
 
         ; Define levels here (read in order):
+        .word Level3    ; current_level == 1
         .word Level1    ; current_level == 0
         .word Level2    ; current_level == 1
+
     ;
 
 ; endsegment RODATA
