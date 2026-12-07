@@ -4,6 +4,8 @@
 .ifndef GAME_STATES_S
 GAME_STATES_S = 1
 
+.include "gameplay/timer.s"
+
 .segment "CODE"
 
 ; ==========================================
@@ -14,6 +16,8 @@ GAME_STATES_S = 1
     ; Reset death counter
     lda #0
     sta player_deaths
+
+    jsr reset_timer
 
     ; Start from the first level
     sta current_level

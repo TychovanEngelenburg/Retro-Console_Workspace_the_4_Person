@@ -96,13 +96,15 @@ CONSTANTS_INC = 1
 
 
 ; =============================
-; Screen Dimensions
+; Screen
 ; =============================
     SCREEN_WIDTH  = 255 ; CANT BE 256 DUE TO OVERFLOW!!!!!!!
     SCREEN_HEIGHT = 240
 
     SCREEN_TILE_WIDTH  = 32
     SCREEN_TILE_HEIGHT = 30
+
+    FRAMES_PER_SECOND = 60
 ;
 
 

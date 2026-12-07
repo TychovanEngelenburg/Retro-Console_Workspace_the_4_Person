@@ -33,7 +33,7 @@ MAIN_S = 1
 .include "gameplay/game_states.s"
 .include "gameplay/goal/goal.s"
 .include "gameplay/pickups/pickups.s"
-
+.include  "gameplay/timer.s"
 .include "interrupts/reset.s"
 .include "interrupts/nmi.s"
 
@@ -166,6 +166,8 @@ MAIN_S = 1
 
         jsr check_pickup_collisions
         jsr check_goal
+
+        jsr update_timer
 
     @Done:
         rts
