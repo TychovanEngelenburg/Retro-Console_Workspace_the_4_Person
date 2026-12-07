@@ -186,7 +186,7 @@ STATE_GAME_OVER = 2
 ; =============================
 ; Pickups
 ; =============================
-    MAX_PICKUPS         = 6
+    MAX_PICKUPS         = 4
 
     ; Hitbox
     PICKUP_HIT_WIDTH    = 6

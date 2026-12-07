@@ -18,6 +18,9 @@ RESOURCES_INC = 1
   WorldMap3:  .incbin "nametables/world3.nam" 
   WorldMap4:  .incbin "nametables/world4.nam" 
 
+  ; Powers of 10 table
+  pow10_lo: .byte <10000, <1000, <100, <10
+  pow10_hi: .byte >10000, >1000, >100, >10  
 
   ; Palettes
   PaletteData:
