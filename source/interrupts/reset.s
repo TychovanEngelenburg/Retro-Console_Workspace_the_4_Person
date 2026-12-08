@@ -30,7 +30,7 @@ RESET_S = 1
     cld   ; Disable decimal mode
 
     ; disable APU frame IRQ
-    ldx APU_DMC_IRQ_DISABLE
+    ldx #APU_FRAME_IRQ_DISABLE
     stx APU_FRAME   ; disable APU frame IRQ
 
     ; Set stack pointer to its starting value
@@ -76,8 +76,10 @@ RESET_S = 1
     lda #0
     sta ppu_frame_ready  
     
+    jsr apu_init ; Initialize the apu
+    
     jsr setup ; Handle gameplay setup in main.s
-
+    
     jsr ppu_enable  ; Turn the PPU back on
 
 

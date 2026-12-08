@@ -195,6 +195,14 @@ STATE_GAME_OVER = 2
     PICKUP_HIT_OFFSET_Y = 1
 ;
 
+; =============================
+; Songs & Sound Effects
+; =============================
+    MAIN_SONG = 0
+
+    SFX_DEATH = 0
+    SFX_PICKUP = 1
+    SFX_FINISH_LEVEL = 2
 
 
 ; =============================

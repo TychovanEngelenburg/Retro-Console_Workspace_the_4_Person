@@ -16,9 +16,7 @@ GAMEPLAY_S = 1
     ; Player died: increment death counter
     inc player_deaths
 
-    lda #0 ; sound effect index (0 = first effect track in testEffect.s)
-    ldx #FAMISTUDIO_SFX_CH0
-    jsr famistudio_sfx_play
+    PLAY_SFX #SFX_DEATH ; Play the death sound effect
 
     ; Restart current level
     jsr load_current_level
