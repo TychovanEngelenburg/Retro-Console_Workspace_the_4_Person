@@ -18,7 +18,7 @@ PLAYING_STATE_S = 1
 .include "enemies/enemy_update.s"
 .include "enemies/enemy_collision.s"
 .include "level/level_loader.s"
-
+.include "debug/cheatcode.s"
 
 
 .segment "CODE"
@@ -43,6 +43,7 @@ PLAYING_STATE_S = 1
             rts ; Do not continue updating
         @StartNotPressed:
 
+        jsr update_debug_cheatcheck ; Check if debug cheatcode is triggered
 
         jsr update_player_input     ; Update player movement based on input
         jsr UpdateEnemies           ; Update all enemies
