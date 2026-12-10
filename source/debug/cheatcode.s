@@ -7,7 +7,7 @@ CHEATCODE_S = 1
 
 .segment "RODATA"
 
-    CODE_LENGTH = 10
+    CODE_LENGTH = 9
     CheatCode:
         .byte BUTTON_UP
         .byte BUTTON_UP
