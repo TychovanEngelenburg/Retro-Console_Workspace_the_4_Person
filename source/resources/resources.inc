@@ -17,6 +17,9 @@ RESOURCES_INC = 1
   WorldMap2:  .incbin "nametables/world2.nam"  
   WorldMap3:  .incbin "nametables/world3.nam" 
   WorldMap4:  .incbin "nametables/world4.nam" 
+  WorldMap5:  .incbin "nametables/world5.nam" 
+
+
 
   ; Powers of 10 table
   pow10_lo: .byte <10000, <1000, <100, <10

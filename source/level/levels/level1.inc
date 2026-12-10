@@ -19,16 +19,28 @@ LEVEL_1_INC = 1
     ;
 
     Level1Enemies:
-        .byte 3  ; Number of Enemies
-        .byte 160, 100, MOVE_HORIZONTAL, 40, 1
-        .byte 60, 80, MOVE_VERTICAL, 30, 2
-        .byte 200, 120, MOVE_CIRCULAR, 20, 1
+        .byte 9  ; Number of Enemies
+        .byte 7*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 10*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 13*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 16*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 19*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 22*8, 14*8, MOVE_VERTICAL, 40, 2
+        .byte 15*8, 10*8, MOVE_HORIZONTAL, 80, 2
+        .byte 15*8, 18*8, MOVE_HORIZONTAL, 80, 2
+        .byte 15*8, 14*8, MOVE_HORIZONTAL, 80, 2
+
+
     ;
 
     Level1Pickups:
         ; Number of pickups
-        .byte 0
-        .byte 10*8, 14*8
+        .byte 2
+        
+        .byte 18*8, 17*8
+        .byte 6*8, 10*8
+
+
     ;
 ; endsegment RODATA
 .endif ; LEVEL_1_INC
