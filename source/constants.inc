@@ -189,7 +189,7 @@ CONSTANTS_INC = 1
 ; =============================
 ; Pickups
 ; =============================
-    MAX_PICKUPS         = 4
+    MAX_PICKUPS         = 6
 
     ; Hitbox
     PICKUP_HIT_WIDTH    = 6
@@ -198,6 +198,14 @@ CONSTANTS_INC = 1
     PICKUP_HIT_OFFSET_Y = 1
 ;
 
+; =============================
+; Songs & Sound Effects
+; =============================
+    MAIN_SONG = 0
+
+    SFX_DEATH = 0
+    SFX_PICKUP = 1
+    SFX_FINISH_LEVEL = 2
 
 
 ; =============================

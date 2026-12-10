@@ -69,6 +69,28 @@ MACROS_INC = 1
     jsr ppu_draw_16bit
 .endmacro
 
+; =============================  
+; Sound handling
+; =============================  
+.macro PLAY_SFX sfx_id, stream
+    lda sfx_id ; Load the sound effect ID (found in constants.inc)
+    .ifblank stream
+        ldx #FAMISTUDIO_SFX_CH0 ; If no stream was passed, use channel 0
+    .else
+        ldx stream ; Otherwise use the stream
+    .endif
+    jsr famistudio_sfx_play
+.endmacro
+
+.macro PLAY_SONG song_id
+    lda song_id ; Load the song ID (found in constants.inc)
+    jsr famistudio_music_play
+.endmacro
+
+.macro STOP_MUSIC
+    jsr famistudio_music_stop
+.endmacro
+
 ; Unused right now, I don't know if we will use this in the future?
 .macro DRAW_TEXT column, row, text_addr
     ; Low byte

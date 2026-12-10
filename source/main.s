@@ -39,14 +39,15 @@ MAIN_S = 1
 
 .include "ppu.s"
 .include "input.s"
+.include "audio/apu.s"
 
 .include "audio/famistudio_ca65.s"
 
 
 
 .segment "RODATA"
-    .include "resources/audio/testSong.s"
-    .include "resources/audio/testEffect.s"
+    .include "resources/audio/main_song.s"
+    .include "resources/audio/sound_effects.s"
 ; endsegment "RODATA"
 
 
@@ -59,25 +60,7 @@ MAIN_S = 1
     ; Use this to setup game related data
     ; =============================
     .proc setup
-        ;;;;;;;;;;;;;;;
-        ; TODO: Move to audio initialisation in apu.s?
-
-        ; Initialze music
-        ldx #<music_data_another_winter ; Load low byte into x
-        ldy #>music_data_another_winter ; Load high byte into y
-        lda #1 ; 1 = NTSC
-        jsr famistudio_init
-
-        ; Initialize sound effects
-        ldx #<sounds
-        ldy #>sounds
-        jsr famistudio_sfx_init
-        ;;;;;;;;;;;;;;;;;;
-
-        ; Play song 0
-        lda #0 ; Reset the accumulator
-        jsr famistudio_music_play
-
+        PLAY_SONG #MAIN_SONG ; Play the main song
         ; Initialize game state
         lda #STATE_NONE ; Reset gamestate to none so onenter is called correctly
         sta game_state
