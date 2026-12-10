@@ -40,11 +40,12 @@ LEVEL_4_INC = 1
 
     Level4Pickups:
         ; Number of pickups
-        .byte 4
+        .byte 5
         .byte 16*8, 9*8
         .byte 16*8, 17*8
         .byte 16*8, 25*8
-        .byte 16*8, 2*8
+        .byte 24*8, 22*8
+        .byte 5*8, 8*8
 
 
     ;

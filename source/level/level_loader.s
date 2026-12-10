@@ -12,6 +12,8 @@ LEVEL_LOADER_S = 1
 .include "level/levels/level2.inc"
 .include "level/levels/level3.inc"
 .include "level/levels/level4.inc"
+.include "level/levels/level5.inc"
+
 
 
 .include "gameplay/pickups/pickups.s"
@@ -26,10 +28,12 @@ LEVEL_LOADER_S = 1
         .byte 4     ; Count    
 
         ; Define levels here (read in order):
-        .word Level4    ; current_level == 1
         .word Level1    ; current_level == 0
         .word Level2    ; current_level == 1
+        .word Level5    ; current_level == 1
         .word Level3    ; current_level == 1
+        .word Level4    ; current_level == 1
+
 
     ;
 
