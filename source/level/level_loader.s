@@ -28,8 +28,8 @@ LEVEL_LOADER_S = 1
         .byte 4     ; Count    
 
         ; Define levels here (read in order):
-        .word Level1    ; current_level == 0
         .word Level2    ; current_level == 1
+        .word Level1    ; current_level == 0
         .word Level5    ; current_level == 1
         .word Level3    ; current_level == 1
         .word Level4    ; current_level == 1
