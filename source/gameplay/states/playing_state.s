@@ -39,9 +39,7 @@ PLAYING_STATE_S = 1
             inc player_deaths
 
             ; Play death sound
-            lda #0 ; sound effect index (0 = first effect track in testEffect.s)
-            ldx #FAMISTUDIO_SFX_CH0
-            jsr famistudio_sfx_play
+            PLAY_SFX #SFX_DEATH ; Play the death sound effect
 
             ; Restart current level
             jmp load_current_level
@@ -54,6 +52,9 @@ PLAYING_STATE_S = 1
         jsr check_goal                  ; Check if the player 
         bcc @GoalNotTriggered
             ; Handle goal being triggered
+
+            PLAY_SFX #SFX_FINISH_LEVEL
+        
             jsr increase_level
             bcs @NextLevel ; Do not load next level if level hasnt increased
             
@@ -63,6 +64,7 @@ PLAYING_STATE_S = 1
             ;
 
             @NextLevel: 
+            
                 jsr load_current_level
             ;
         @GoalNotTriggered:
