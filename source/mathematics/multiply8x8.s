@@ -1,4 +1,8 @@
- Multiply8x8:
+; Contributor: Aslan
+
+.segment "CODE"
+ 
+Multiply8x8:
 	; Copy factorB into multiplicand lower 8 to be iterated and added to final product
       lda factorB
       sta multiplicandLower8

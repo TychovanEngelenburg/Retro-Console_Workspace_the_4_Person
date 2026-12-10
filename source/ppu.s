@@ -1,48 +1,61 @@
+; =============================
+; Management script that controls the ppu.
+;
+; Contributors: 
+; Tycho van E. 
+; =============================
+
 .ifndef PPU_S ; Include guard
 PPU_S = 1
 
 .include "constants.inc"
 
+
+
 .segment "ZEROPAGE"
-; =============================
-; Sprite drawing variables
-; =============================
+    ; =============================
+    ; Sprite drawing variables
+    ; =============================
 
-spriteX:    .res 1 
-spriteY:    .res 1
-spriteTile: .res 1
-; spriteAttr = 
-    ; Bit 7: Vertical flip.
-    ; Bit 6: Horizontal flip.
-    ; Bit 5: Priority (0: foreground, 1: background).
-    ; Bit 2 - 4: Do not use! Set to 0.
-    ; Bit 0 - 1: 2-bit pallette Select.
-spriteAttr :   .res 1
+    ppu_sprite_x:    .res 1 
+    ppu_sprite_y:    .res 1
+    ppu_sprite_tile: .res 1
+    ppu_sprite_attr :   .res 1
 
-spriteOffset : .res 1
-spriteCount:   .res 1
+    ppu_sprite_offset : .res 1
+    ppu_sprite_count:   .res 1
 
 
 
-; =============================
-; Runtime flags
-; =============================
-frameReady: .res 1
+    ; =============================
+    ; Background drawing variables
+    ; =============================
+    ppu_nametable_addr:   .res 2          
+
+    ; Text drawing variables
+    ppu_text_ptr: .res 2
+    ppu_tmp: .res 1
 
 
-; =============================
-; OAM
-; =============================
+
+    ; =============================
+    ; Runtime flags
+    ; =============================
+    ppu_frame_ready: .res 1
+    ppu_ppuctrl_shadow: .res 1
+; endsegment ZEROPAGE
+
+
 .segment "OAM"
+    ; =============================
+    ; Define oam buffer for sprite writing
+    ; =============================
     .export oam
     oam: .res $100  ; sprite buffer, copied to the PPU by ppu_oam_dma
 ; End segment OAM
 
 
 
-; =============================
-; CODE
-; =============================
 .segment "CODE"
     ; Turn off NMI and rendering.
     .proc ppu_disable
@@ -87,7 +100,7 @@ frameReady: .res 1
 
 
 
-    ; Copy 32 bytes of palette_data to $3F00. Rendering must be off
+    ; Copy 32 bytes of PaletteData to $3F00. Rendering must be off
     .proc ppu_load_palette
         bit PPUSTATUS     ; Reset the PPU address latch
 
@@ -99,8 +112,9 @@ frameReady: .res 1
         
         ldx #0    ; X = 0 
         @loop:
+
         ; Write pallate data at index x to PPUdata
-        lda palette_data, x
+        lda PaletteData, x
         sta PPUDATA
         
         inx           ; index x++
@@ -121,16 +135,21 @@ frameReady: .res 1
         sta PPUSCROLL     ; Reset scroll Y to 0
 
         ; Load PPUCTL masks from constants.s into PPUMASK
-        lda #(PPUCTRL_NMI_ENABLED)
+        lda #(PPUCTRL_NMI_ENABLED | PPUCTRL_BG_TABLE_1)
+        sta ppu_ppuctrl_shadow
         sta PPUCTRL
 
         ; Load PPUMASK masks from constants.s into PPUMASK
-        lda #(PPUMASK_SHOW_SPRITES | PPUMASK_SHOW_BACKGROUND)
+        lda #(PPUMASK_SHOW_SPRITES | PPUMASK_SHOW_BACKGROUND | PPUMASK_SHOW_BG_LEFT)
         sta PPUMASK
         rts
     .endproc    ; ppu_enable
 
 
+
+    ; =============================
+    ; Sprite drawing and OAM
+    ; =============================
 
     ; Move all 64 sprites in the oam buffer below the visible screen
     .proc ppu_clear_oam
@@ -153,11 +172,57 @@ frameReady: .res 1
     ; Clears the old sprites and resets the next free slot.
     .proc ppu_clear_sprite_index
         lda #0              ; A = 0
-        sta spriteOffset    ; Reset sprite offset
-        sta spriteCount     ; Reset sprite count
+        sta ppu_sprite_offset    ; Reset sprite offset
+        sta ppu_sprite_count     ; Reset sprite count
 
         rts
     .endproc
+
+
+    
+    ; Draw one sprite based on variables:
+    ; spriteX     = horizontal position
+    ; spriteY     = vertical position
+    ; spriteTile  = tile index
+    ; spriteAttr  = palette and sprite attributes
+    ; Each call automatically adcances to the next available OAM slot
+    .proc ppu_push_sprite
+        lda ppu_sprite_count 
+        cmp #OAM_MAX_SPRITES
+        beq @done   ; if spritecount > 64 (max available in oam) do not execute
+
+        ldx ppu_sprite_offset    ; Get the next OAM slot
+
+        ; Write Y position
+        ; The way OAM works y needs to be subtracted 1
+        lda ppu_sprite_y     ; Load sprite y
+        sec             ; Set carry so no borrow possible
+        sbc #1          ; Move sprite up 1
+        sta oam + OAM_Y, x      ; Write byte to current sprite
+
+        ; Write tile index.
+        lda ppu_sprite_tile
+        sta oam + OAM_TILE, x
+
+        ; Write attributes.
+        lda ppu_sprite_attr
+        sta oam + OAM_ATTRIBUTES, x
+
+        ; Write X position
+        lda ppu_sprite_x
+        sta oam + OAM_X, x        
+
+        ; Advance to the next slot.
+        lda ppu_sprite_offset   ; Get sprite memory offset
+        clc                     ; Clear any previously set carry
+        adc #OAM_SPRITE_SIZE    ; Sprite offset += 4
+        sta ppu_sprite_offset   ; Store new offset
+
+        inc ppu_sprite_count    ; Add newly drawn sprite to count
+
+        @done:
+        rts
+    .endproc    ; Push sprite
 
 
 
@@ -173,52 +238,84 @@ frameReady: .res 1
         rts
     .endproc    ; ppu_oam_dma
 
-    
-    
-    ; Draw one sprite based on variables:
-    ; spriteX     = horizontal position
-    ; spriteY     = vertical position
-    ; spriteTile  = tile index
-    ; spriteAttr  = palette and sprite attributes
-    ;
-    ; Each call automatically adcances to the next available OAM slot
-    .proc ppu_push_sprite
-        lda spriteCount 
-        cmp #OAM_MAX_SPRITES
-        beq @done   ; if spritecount > 64 (max available in oam) do not execute
 
-        ldx spriteOffset    ; Get the next OAM slot
 
-        ; Write Y position
-        ; The way OAM works y needs to be subtracted 1
-        lda spriteY     ; Load sprite y
-        sec             ; Set carry so no borrow possible
-        sbc #1          ; Move sprite up 1
-        sta oam + OAM_Y, x      ; Write byte to current sprite
+    ; =============================
+    ; Background drawing and Nametables
+    ; =============================
 
-        ; Write tile index.
-        lda spriteTile
-        sta oam + OAM_TILE, x
+    ; Before calling: 
+    ;   map_selected_addr must point at the level you want to draw
+    ;   Turn off ppu (jsr ppu_disable). Do not forget to turn it back on
+    .proc ppu_write_nametable
+        ; Set PPUADDR to $2000 to write nametable
+        bit PPUSTATUS     ; Reset PPUADR latch
+        lda #$20        ; Write high byte
+        sta PPUADDR     ;
+        lda #$00        ; Write low byte
+        sta PPUADDR     
 
-        ; Write attributes.
-        lda spriteAttr
-        sta oam + OAM_ATTRIBUTES, x
+        ldx #4 ; page count left to copy; 4 x 256 = 1024
+        ldy #0                 
+        @copy:
+            lda (ppu_nametable_addr), y    ; read one byte from ROM at loaded_level_addr + Y
+            sta PPUDATA                     ; Write it to the PPU; the PPU address then moves up by 1
+            
+            iny         ; Next byte in this page
+            bne @copy   ; Y wraps to 0 after 256 bytes; until then keep copying
+            
+            inc ppu_nametable_addr + 1  ; Increase address with 256 bytes
+            
+            dex       ; Pages left (x) -= 1                   
+            bne @copy ; If x != 0 
+        ;
 
-        ; Write X position
-        lda spriteX
-        sta oam + OAM_X, x        
+        rts                        
+    .endproc ; ppu_write_nametable
 
-        ; Advance to the next slot.
-        lda spriteOffset        ; Get sprite offset
-        clc                     ; Clear any previously set carry
-        adc #OAM_SPRITE_SIZE     ; Sprite offset += 4
-        sta spriteOffset        ; Store new offset
 
-        inc spriteCount     ; Add newly drawn sprite to count
 
+
+    .proc ppu_draw_text
+        bit PPUSTATUS ; Reset PPUADR latch, the next write is treated as the high byte.
+
+        ; High byte = $20 + (row >> 3)
+        tya ; Copy the row (which is in y) to a
+        ; Row is now in a
+        ; Convert into tile coordinates by diving by 2, 3 times
+        lsr a
+        lsr a
+        lsr a
+        clc ; Clear the carry flag prior to addition
+        adc #$20 ; Gives the start of the nametable ($2000), which gives $20, $21, $22 or $23
+        sta PPUADDR ; Send the high byte to PPUADDR
+
+        ; Low byte = ((row & 7) << 5) | col
+        tya ; Copy the original row back into a
+        ; x32, x2^5
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a
+        stx ppu_tmp ; Save the column into a temporary variable because 6502 CPU can't perform ORA on X register.
+        ora ppu_tmp ; Combines A and column (ppu_tmp) into one byte
+        sta PPUADDR ; Sends the low byte to PPUADDR
+
+        ; Write characters until 0 byte
+        ldy #0 ; Reset y so we can use it as a loop index
+
+        @loop:
+            lda (ppu_text_ptr), y ; Read the 16-bit base address and add y to it, it then loads that character's byte into A
+            beq @done ; .asciiz automatically puts a 0 at the end of the string. When lda reads '0' the zero flag is set and it jumps out of the loop
+            sta PPUDATA ; Write the character in the PPUDATA, PPU automatically moves the cursor one tile to the right every write
+            iny ; Move to the next character in the string
+            bne @loop ; Go back to the top of the loop
         @done:
-        rts
-    .endproc    ; Push sprite
+            rts
+    .endproc ; ppu_draw_text
+
 ; End segment CODE
+
 
 .endif ; PPU_S

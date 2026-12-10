@@ -1,5 +1,15 @@
+; =============================
+; Simple include file holding all internal
+; constants and bit-masks.
+;
+; Contributors: 
+; Tycho van E. 
+; =============================
+
 .ifndef CONSTANTS_INC ; Include guard
 CONSTANTS_INC = 1
+
+
 
 ; =============================
 ; PPU Registers
@@ -22,8 +32,8 @@ OAMDMA    = $4014
 PPUCTRL_NAMETABLE_1         = %00000001
 PPUCTRL_NAMETABLE_2         = %00000010
 PPUCTRL_VRAM_INCREMENT_32   = %00000100
-PPUCTRL_SPRITE_PATTERN_HIGH = %00001000
-PPUCTRL_BG_PATTERN_HIGH     = %00010000
+PPUCTRL_SPRITE_TABLE_1      = %00001000
+PPUCTRL_BG_TABLE_1          = %00010000
 PPUCTRL_SPRITE_SIZE_8X16    = %00100000
 ; PPUCTRL_MASTER_SLAVE      = %01000000 DO NOT USE. This is broken.
 PPUCTRL_NMI_ENABLED         = %10000000
@@ -73,17 +83,91 @@ CONTROLLER2 = $4017
 SCREEN_WIDTH  = 255 ; CANT BE 256 DUE TO OVERFLOW!!!!!!!
 SCREEN_HEIGHT = 240
 
+SCREEN_TILE_WIDTH  = 32
+SCREEN_TILE_HEIGHT = 30
 
 
 ; =============================
-; Tile IDs
+; SPRITE IDs (Nametable 0 Id's)
 ; =============================
-TILE_EMPTY  = 0
-TILE_SQUARE = 1
-TILE_CIRCLE = 2
-TILE_SMILEY = 3
+SPRITE_EMPTY  = 0
+SPRITE_SQUARE = 1
+SPRITE_CIRCLE = 2
+SPRITE_SMILEY = 3
+
+; =============================
+; Background Tile IDs (Nametable 1 Id's)
+; =============================
+TILE_SHIFT = 3                      ; 3 = 8px tiles, 4 = 16px tiles
+TILE_SIZE  = 1 << TILE_SHIFT                
+TILE_MASK  = ($FF - (TILE_SIZE - 1))      ; Masks out everything but the bits needed for tile size
+
+TILE_EMPTY        = 0
+TILE_WALL         = 1
+TILE_WALKABLE     = 2
+TILE_START_FINISH = 3
+
+; =============================
+; GAME STATES
+; =============================
+
+STATE_MENU      = 0
+STATE_PLAYING   = 1
+STATE_GAME_OVER = 2
+
+MODE_STANDARD	= %00000000
+MODE_LAVAWALL	= %00000001
+
+; =============================
+; Menu Buttons
+; =============================
+
+MENU_LIGHT_BLUE = $31
+
+MENUBOX_WIDTH		= 26
+MENUBOX_HEIGHT		= 7
+MENUBOX1_X			= 3
+MENUBOX1_Y			= 12
+MENUBOX2_X			= 3
+MENUBOX2_Y			= 21
+
+MENUBOX_TILE		= TILE_WALKABLE ;
+MENUBOX_BLANK_TILE	= $00 ;
+
+SELECTED_MENU		= 0
+SELECTED_NEW_GAME	= 1
+SELECTED_GAME_MODES	= 2
+
+; =============================
+; Player
+; =============================
+PLAYER_HIT_WIDTH = 8
+PLAYER_HIT_HEIGHT = 8
+PLAYER_HIT_OFFSET_X = 0
+PLAYER_HIT_OFFSET_Y = 0
+
+PLAYER_SPEED = 1
+PLAYER_SPEED_SUBP = 0     ; Sub-pixel speed. Is added to sub-pixel position, which overflows into position. So this speed is n/256 px per frame
 
 
+; =============================
+; Pickups
+; =============================
+MAX_PICKUPS         = 4
+PICKUP_HIT_WIDTH    = 6
+PICKUP_HIT_HEIGHT   = 6
+PICKUP_HIT_OFFSET_X = 1
+PICKUP_HIT_OFFSET_Y = 1
+
+; =============================
+; Enemies
+; =============================
+MAX_ENEMIES = 8
+
+;how enemies can move/ Enemy Movement Types
+MOVE_HORIZONTAL = 0
+MOVE_VERTICAL   = 1
+MOVE_CIRCULAR   = 2
 
 ; =============================
 ; Sprite / OAM
