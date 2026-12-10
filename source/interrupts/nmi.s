@@ -1,13 +1,20 @@
+; ==========================================
+; NMI (Non Maskable Interrupt)
+; This is called at the start of vblank, and used for ppu timing
+;
+; Contributors: 
+; Tim Strobbe, Tycho van E. 
+; =============================
+
 .ifndef NMI_S
 NMI_S = 1
 
 .include "constants.inc"
-.include "gameplay/timer.s"
+.include "gameplay/state_machine.s"
 .include "macros.inc"
 
   ; =============================
-  ; NMI (Non Maskable Interrupt)
-  ; This is called at the start of vblank
+
   ; =============================
 
 .segment "CODE"
@@ -21,15 +28,11 @@ NMI_S = 1
 
     jsr ppu_oam_dma  ; Copy sprite buffer to PPU.
 
+    ; TODO: nmi.s should not know anything game related
+    ; Also hud drawing probably shouldnt be a separate draw?
+    jsr draw_hud_state_current
 
-    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    ; Why is this here and hardcoded:
-    ; TODO: Move to hud.s? 
-    ; This script should not handle anything game specific or directly set ppu data
 
-    DRAW_STAT #$1, #$1, player_deaths
-    DRAW_STAT_16 #$1, #$2, current_time 
-    
     ; THIS IS IMPORTANT BECAUSE OF TEXT DRAWING!!!!!
     ; Reset the scroll after writing ppu data!
     lda #0
@@ -38,9 +41,7 @@ NMI_S = 1
     lda ppu_ppuctrl_shadow
     sta PPUCTRL
     
-    ;;;;;;;;;;;;;;;;;;;;
-
-
+    ; Update audio/apu
     jsr famistudio_update ; Update music and sfx once per frame.
 
     lda #1

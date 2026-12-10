@@ -1,9 +1,14 @@
+; ==========================================
+; Defines the interrupt vectors. These are basically built in system "events"
+;
+; Contributors: 
+; Aslan Poturak, Georgi Georgiev, Tim Strobbe, Tycho van E. 
+; =============================
+
 .ifndef VECTORS_S
 VECTORS_S = 1
 
-; ==========================================
-; INTERRUPT VECTORS
-; ==========================================
+
 
 ; Basically important internal events
 .segment "VECTORS"

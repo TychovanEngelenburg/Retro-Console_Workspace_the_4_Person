@@ -1,4 +1,9 @@
-; contributions by Georgi
+; ==========================================
+; Handle logic updates and drawing while in the gameplay state
+;
+; Contributors: 
+; Georgi Georgiev, Tycho van E. 
+; =============================
 
 .ifndef PLAYING_STATE_S
 PLAYING_STATE_S = 1
@@ -15,11 +20,21 @@ PLAYING_STATE_S = 1
 .include "level/level_loader.s"
 
 
-.segment "CODE"
-    .proc onenter_playing  
-        rts
-    .endproc
 
+.segment "CODE"
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts to this state
+    ; ; =============================
+    ; .proc onenter_playing  
+    ;     rts
+    ; .endproc ; onenter_playing
+
+
+
+    ; =============================
+    ; Update runtime logic
+    ; =============================
     .proc update_playing
         ; Check for pause input
         jsr IsStartPressed
@@ -71,8 +86,13 @@ PLAYING_STATE_S = 1
 
 
         jmp update_timer    ; Update game time, tail call, so this automatically does rts
-    .endproc
+    .endproc ; update_playing
 
+
+
+    ; =============================
+    ; Set drawing data used for sprites
+    ; =============================
     .proc draw_playing
         ; Draw player
         DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
@@ -96,9 +116,26 @@ PLAYING_STATE_S = 1
 
     .endproc
 
-    .proc onexit_playing
+
+
+    ; =============================
+    ; Handle on screen text drawing (called in NMI)
+    ; =============================
+    .proc draw_hud_playing
+        DRAW_STAT #$1, #$1, player_deaths
+        DRAW_STAT_16 #$1, #$2, current_time 
         rts
-    .endproc
+    .endproc ; draw_hud_playing
+
+
+
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts out of this state
+    ; ; =============================
+    ; .proc onexit_playing
+    ;     rts
+    ; .endproc ; onexit_playing
 ; endsegment CODE
 
 .endif ; PLAYING_STATE_S
