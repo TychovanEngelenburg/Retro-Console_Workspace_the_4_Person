@@ -20,6 +20,7 @@ PLAYER_S = 1
     player_pos_x_subp : .res 1
     player_pos_y_subp : .res 1
 
+    player_deaths: .res 1
 
     ; Needed for implementation Tim
     player_next_x: .res 1 ; Desired x position of the player

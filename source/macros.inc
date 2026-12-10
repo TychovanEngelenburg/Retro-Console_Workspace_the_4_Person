@@ -83,4 +83,10 @@ MACROS_INC = 1
     jsr ppu_draw_text
 .endmacro
 
+.macro CHANGE_STATE state
+    lda state
+    sta next_state
+    jsr change_gamestate
+.endmacro
+
 .endif ; MACROS_INC

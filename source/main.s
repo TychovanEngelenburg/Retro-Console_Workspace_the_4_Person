@@ -25,15 +25,9 @@ MAIN_S = 1
 .include "mathematics/trigonometry.s"
 .include "collision/rectangle_rectangle.s"
 
-.include "enemies/enemy_loader.s"
-.include "enemies/enemy_update.s"
-.include "enemies/enemy_collision.s"
 
-.include "gameplay/gameplay.s"
-.include "gameplay/game_states.s"
-.include "gameplay/goal/goal.s"
-.include "gameplay/pickups/pickups.s"
-.include  "gameplay/timer.s"
+.include "gameplay/state_machine.s"
+
 .include "interrupts/reset.s"
 .include "interrupts/nmi.s"
 
@@ -85,8 +79,9 @@ MAIN_S = 1
         jsr famistudio_music_play
 
         ; Initialize game state
-        lda #STATE_MENU
+        lda #STATE_NONE ; Reset gamestate to none so onenter is called correctly
         sta game_state
+        CHANGE_STATE #STATE_MENU
 
         ; Initialize counters
         lda #0
@@ -119,101 +114,11 @@ MAIN_S = 1
         ; Read controller in every state
         jsr read_input
 
-        ; Decide which state to update
-        lda game_state
+        jsr update_state_current
+        jsr draw_state_current
 
-        cmp #STATE_MENU
-        beq @Menu
-
-        cmp #STATE_PLAYING
-        beq @Playing
-
-        cmp #STATE_GAME_OVER
-        beq @GameOver
-
-        jmp @Draw
-
-    @Menu:
-        jsr UpdateMenu
-        jmp @Draw
-
-    @Playing:
-        jsr update_player_input
-        jsr update
-        jmp @Draw
-
-    @GameOver:
-        jsr UpdateGameOver
-
-    @Draw:
-        jsr draw
         jmp main
     .endproc
-
-
-
-    ; =============================
-    ; Handle frame by frame logic updates
-    ; =============================
-    .proc update
-        jsr UpdateEnemies   ; Update all enemies
-        jsr UpdateGameplay  ; Updates Gameplay logic
-
-        ; Stop processing this frame if the player died
-        lda game_state
-        cmp #STATE_PLAYING
-        bne @Done
-
-        jsr check_pickup_collisions
-        jsr check_goal
-
-        jsr update_timer
-
-    @Done:
-        rts
-
-    .endproc ; update
-
-
-
-    ; =============================
-    ; Draw on the screen
-    ; =============================
-    .proc draw
-        ; Prepare the OAM buffer.
-        jsr ppu_clear_oam
-
-
-        lda game_state
-        cmp #STATE_PLAYING
-        beq @DrawLevel
-        jmp @Done
-
-        @DrawLevel:            
-            ; Draw player
-            DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
-
-            ; Draw enemies
-            ; TODO: loop sprite buffer, draw all enemies. 
-            DRAW_SPRITE enemy_x, enemy_y,     #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) ; Draw enemy 0 (horizontal movement)
-            DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 1 (vertical movement)       
-            DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 3 (circular movement)
-            DRAW_SPRITE enemy_x+3, enemy_y+3, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  
-            DRAW_SPRITE enemy_x+4, enemy_y+4, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  
-            DRAW_SPRITE enemy_x+5, enemy_y+5, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+6, enemy_y+6, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+7, enemy_y+7, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+8, enemy_y+8, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+9, enemy_y+9, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+10, enemy_y+10, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-            DRAW_SPRITE enemy_x+11, enemy_y+11, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-
-            jsr draw_pickups
-
-
-    @Done:
-        rts
-    .endproc ; draw
 ; endsegment CODE
 
 .endif ; MAIN_S

@@ -23,13 +23,13 @@ LEVEL_LOADER_S = 1
 
     LevelTable:
         ; Count of how many levels are included
-        .byte 4     ; Count    
+        .byte 3     ; Count    
 
         ; Define levels here (read in order):
-        .word Level4    ; current_level == 1
         .word Level1    ; current_level == 0
         .word Level2    ; current_level == 1
         .word Level3    ; current_level == 1
+        ; .word Level4    ; current_level == 1
 
     ;
 
@@ -46,21 +46,11 @@ LEVEL_LOADER_S = 1
 
 .segment "CODE"
     ; =============================
-    ; Events 
-    ; =============================
-    .proc event_last_level_reached
-        ; All levels completed
-        lda #STATE_GAME_OVER
-        sta game_state
-
-        rts
-    .endproc ; event_last_level_reached
-
-
-
-    ; =============================
     ; Increment the level index if possible. 
-    ; Otherwise trogger event_last_level_reached.
+    ; Otherwise trigger event_last_level_reached.
+    ;
+    ; Carry set = level increased successfully
+    ; Carry clear = last level reached (would have been out of range)
     ; =============================
     .proc increase_level
         lda current_level ; Get next level index
@@ -68,16 +58,16 @@ LEVEL_LOADER_S = 1
         adc #1
 
         cmp LevelTable             
-        bcs @last_level_reached         ; If next index is above the max index (first byte in leveltable)
+        bcs @OutOfRange     ; If next index is out of range do not increase
 
         sta current_level     ; Store new increased index
+        sec
         rts
         
-        @last_level_reached:
-            jsr event_last_level_reached    ; Trigger event
+        @OutOfRange:
+            clc
+            rts
         ; 
-
-        rts
     .endproc ; increase_level
 
 
@@ -216,9 +206,7 @@ LEVEL_LOADER_S = 1
         ; Update map background
         ; =============================
         jsr ppu_write_nametable
-        jsr ppu_enable
-        rts
-
+        jmp ppu_enable
     .endproc
 
 .endif ; LEVEL_LOADER_S
