@@ -70,12 +70,4 @@ enemy_data_ptr: .res 2
 circularEnemyIndex: .res 1
 circularOffset:     .res 1
 
-
-; ==========================================
-; GAMEPLAY
-; ==========================================
-player_deaths:       .res 1
-; test_variable: .res 2 ;
-game_state:         .res 1
-
 .endif ; ZEROPAGE_S

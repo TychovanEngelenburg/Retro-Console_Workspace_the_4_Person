@@ -145,11 +145,16 @@ PICKUP_LOADER_S = 1
             jsr CollisionRectangles
             bcc @NextPickup    ; Carry set = collision
 
-
             ; Handle collision
             lda #$FF ; Set position offscreen
             sta pickup_pos_x, x
             sta pickup_pos_y, x
+
+            txa ; Copy x into a
+            pha ; Push a to the stack
+            PLAY_SFX #SFX_PICKUP ; Sound effect playing uses X
+            pla ; Pull a from the stack
+            tax ; Copy a into x again
 
             ; Go back to loop start, x++
             @NextPickup:

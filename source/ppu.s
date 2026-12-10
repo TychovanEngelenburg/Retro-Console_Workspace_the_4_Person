@@ -167,7 +167,7 @@ PPU_S = 1
     ; Move all 64 sprites in the oam buffer below the visible screen
     ; =============================
     .proc ppu_clear_oam
-        lda #$0  ; A = 255
+        lda #$ff  ; A = 255
         ldx #0    ; X = 0
         @hide:
             sta oam, x    ; Sets byte x of OAM to 255

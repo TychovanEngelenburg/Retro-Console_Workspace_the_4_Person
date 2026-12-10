@@ -1,3 +1,5 @@
+; contributions by Georgi and Tim
+
 .ifndef INPUT_S ; Include guard
 INPUT_S = 1
 .include "level/player.s"
@@ -105,5 +107,29 @@ INPUT_S = 1
         RETURN:
             rts
     .endproc
+
+
+
+; ==========================================
+; Detect a new press of the Start button
+; A = 1 if newly pressed, otherwise 0
+; ==========================================
+.proc IsStartPressed
+    lda buttons
+    and #BUTTON_START
+    beq @NotPressed
+
+    lda buttons_old
+    and #BUTTON_START
+    bne @NotPressed
+
+    lda #1
+    rts
+
+@NotPressed:
+    lda #0
+    rts
+.endproc
+
 ; End segment CODE
 .endif ; INPUT_S

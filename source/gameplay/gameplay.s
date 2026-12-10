@@ -1,43 +1,29 @@
 .ifndef GAMEPLAY_S
 GAMEPLAY_S = 1
 
+.include "constants.inc"
+.include "macros.inc"
+.include "gameplay/timer.s"
+.include "level/level_loader.s"
+
+
+
 .segment "CODE"
+    ; ==========================================
+    ; StartNewGame
+    ; Reset progress and enter gameplay
+    ; ==========================================
+    .proc StartNewGame
+        jsr reset_timer
 
-.proc UpdateGameplay
-    ; Only update if game is playing
-    lda game_state
-    cmp #STATE_PLAYING
-    bne @Done
-    
-    ;Check if player touched an enemy
-    jsr CheckEnemyCollisions
-    beq @Done
+        lda #0
+        sta player_deaths   ; Reset death counter
+        sta current_level   ; Start from the first level
 
-    ; Player died: increment death counter
-    inc player_deaths
+        ; Enter playing state
+        CHANGE_STATE #STATE_PLAYING
 
-    lda #0 ; sound effect index (0 = first effect track in testEffect.s)
-    ldx #FAMISTUDIO_SFX_CH0
-    jsr famistudio_sfx_play
-
-    ; Restart current level
-    jsr load_current_level
-
-@Done:
-    rts
-
-.endproc
-
-; ==========================================
-; RestartCurrentLevel
-; Reset player and enemy positions
-; Keep remaining lives unchanged
-; ==========================================
-
-.proc RestartCurrentLevel
-    jsr load_current_level
-    rts
-
-.endproc
-
+        ; Load level, player, enemies, pickups
+        jmp load_current_level
+    .endproc
 .endif; GAMEPLAY_S

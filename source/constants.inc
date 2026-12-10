@@ -162,10 +162,13 @@ CONSTANTS_INC = 1
 ; =============================
 ; GAME STATES
 ; =============================
+    STATE_MENU      = 0
+    STATE_PLAYING   = 1
+    STATE_PAUSED    = 2
+    STATE_GAME_OVER = 3
 
-STATE_MENU      = 0
-STATE_PLAYING   = 1
-STATE_GAME_OVER = 2
+    STATE_NONE      = $ff
+;
 
 ; =============================
 ; Player
@@ -195,6 +198,14 @@ STATE_GAME_OVER = 2
     PICKUP_HIT_OFFSET_Y = 1
 ;
 
+; =============================
+; Songs & Sound Effects
+; =============================
+    MAIN_SONG = 0
+
+    SFX_DEATH = 0
+    SFX_PICKUP = 1
+    SFX_FINISH_LEVEL = 2
 
 
 ; =============================

@@ -27,31 +27,10 @@ GOAL_S = 1
 
 .segment "CODE"
     ; =============================
-    ; Events
-    ; =============================
-    .proc event_goal_triggered
-        ; Advance to next level
-        jsr increase_level
-
-        ; If the final level was completed,
-        ; don't load another level
-        lda game_state
-        cmp #STATE_PLAYING
-        bne @Skip_Loading
-
-        jsr load_current_level
-
-@Skip_Loading:
-    rts
-   .endproc ; event_goal_triggered
-    
-
-    ; =============================
     ; Check if the player is 
     ; colliding with the goal and all pickups are collected
     ; 
     ; Carry set = valid collision
-    ; Calls event_goal_triggered on valid collision
     ; =============================
     .proc check_goal     
         ; Prepare rectA for collisions as player
@@ -95,7 +74,6 @@ GOAL_S = 1
       
         @ValidTrigger:
             sec ; Set carry flag as indicator
-            jsr event_goal_triggered
             rts
         ;
 
