@@ -61,19 +61,19 @@ MAIN_S = 1
     ; =============================
     .proc setup
         PLAY_SONG #MAIN_SONG ; Play the main song
-        ; Initialize game state
-        lda #STATE_NONE ; Reset gamestate to none so onenter is called correctly
-        sta game_state
-        CHANGE_STATE #STATE_MENU
 
-        ; Initialize counters
+        ; Initialize gameplay data and the default game mode.
         lda #0
         sta player_deaths
         sta current_level
 
-        ; Load the first level for now
-        ; (temporary until menu rendering is implemented)
-        jsr load_current_level
+        lda #MODE_STANDARD
+        sta game_modes
+
+        ; Initialize game state
+        lda #STATE_NONE ; Reset gamestate to none so onenter is called correctly
+        sta game_state
+        CHANGE_STATE #STATE_MENU
 
         rts
     .endproc ; setup

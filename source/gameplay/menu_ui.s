@@ -1,0 +1,328 @@
+; Shared menu input and background-screen drawing helpers.
+.ifndef MENU_UI_S
+MENU_UI_S = 1
+
+.include "constants.inc"
+.include "macros.inc"
+
+.segment "CODE"
+
+.proc IsButtonPressed
+
+	; Only accept A or Select when both were released last frame.
+	lda buttons_old
+	and #BUTTON_A
+	bne @NotPressed
+	lda buttons_old
+	and #BUTTON_SELECT
+	bne @NotPressed
+	lda buttons
+	and #BUTTON_A
+	bne @Pressed
+	lda buttons
+	and #BUTTON_SELECT
+	bne @Pressed
+
+	@NotPressed:
+
+		lda #0
+		rts
+
+	@Pressed:
+
+		lda #1
+		rts
+
+.endproc
+
+; X = lowest selection, Y = highest selection.
+.proc UpdateMenuSelection
+
+	lda buttons
+	and #BUTTON_UP
+	beq @CheckDown
+	lda buttons_old
+	and #BUTTON_UP
+	bne @CheckDown
+	cpx menu_selection
+	beq @WrapUp
+	dec menu_selection
+	rts
+
+	@WrapUp:
+
+		tya
+		sta menu_selection
+		rts
+
+	@CheckDown:
+
+		lda buttons
+		and #BUTTON_DOWN
+		beq @Done
+		lda buttons_old
+		and #BUTTON_DOWN
+		bne @Done
+		cpy menu_selection
+		beq @WrapDown
+		inc menu_selection
+		rts
+
+	@WrapDown:
+
+		txa
+		sta menu_selection
+
+	@Done:
+
+		rts
+
+.endproc
+
+.proc DrawMenuScreen
+
+	jsr ClearScreen
+	lda game_state
+	cmp #STATE_GAME_OVER
+	beq @GameOver
+	jsr DrawMenuText
+	jmp @DrawBox
+
+	@GameOver:
+
+		jsr DrawGameOverText
+
+	@DrawBox:
+
+		jsr DrawBox
+		jsr ppu_wait_vblank
+		jsr ppu_enable
+		rts
+
+.endproc
+
+.proc RedrawMenuBox
+
+	jsr ppu_disable
+	jsr RemoveBox
+	jsr DrawBox
+	jsr ppu_wait_vblank
+	jsr ppu_enable
+	rts
+
+.endproc
+
+.proc ClearScreen
+
+	jsr ppu_disable
+	jsr ppu_clear_nametable
+	; Set all 16 background palette entries to black.
+	bit PPUSTATUS
+	lda #$3F
+	sta PPUADDR
+	lda #$00
+	sta PPUADDR
+	lda #$0F
+	ldx #16
+
+	@BlackPalette:
+
+		sta PPUDATA
+		dex
+		bne @BlackPalette
+		bit PPUSTATUS
+		lda #$3F
+		sta PPUADDR
+		lda #$01
+		sta PPUADDR
+		lda #MENU_LIGHT_BLUE
+		sta PPUDATA
+		sta PPUDATA
+		rts
+
+.endproc
+
+.proc WriteMenuTile
+
+	pha
+	bit PPUSTATUS
+	tya
+	lsr a
+	lsr a
+	lsr a
+	clc
+	adc #$20
+	sta PPUADDR
+	tya
+	asl a
+	asl a
+	asl a
+	asl a
+	asl a
+	stx ppu_tmp
+	ora ppu_tmp
+	sta PPUADDR
+	pla
+	sta PPUDATA
+	rts
+
+.endproc
+
+.proc DrawMenuText
+
+	DRAW_TEXT #(MENUBOX1_X + ((MENUBOX_WIDTH - 23) / 2)), #5, text_menu_title
+	DRAW_TEXT #(MENUBOX1_X + ((MENUBOX_WIDTH - 4) / 2)), #(MENUBOX1_Y + ((MENUBOX_HEIGHT - 1) / 2)), text_menu_play
+	DRAW_TEXT #(MENUBOX2_X + ((MENUBOX_WIDTH - 10) / 2)), #(MENUBOX2_Y + ((MENUBOX_HEIGHT - 1) / 2)), text_menu_modes
+	rts
+
+.endproc
+
+.proc DrawGameOverText
+
+	DRAW_TEXT #(MENUBOX1_X + ((MENUBOX_WIDTH - 7) / 2)), #5, text_end_title
+	DRAW_TEXT #(MENUBOX1_X + ((MENUBOX_WIDTH - 10) / 2)), #(MENUBOX1_Y + ((MENUBOX_HEIGHT - 1) / 2)), text_end_play_again
+	DRAW_TEXT #(MENUBOX2_X + ((MENUBOX_WIDTH - 4) / 2)), #(MENUBOX2_Y + ((MENUBOX_HEIGHT - 1) / 2)), text_end_menu
+	rts
+
+.endproc
+
+.proc DrawBox
+
+	lda menu_selection
+	cmp #SELECTED_NEW_GAME
+	beq @Play
+	cmp #SELECTED_GAME_MODES
+	beq @Second
+	cmp #SELECTED_MENU
+	beq @Second
+	rts
+
+	@Play:
+
+		lda #MENUBOX1_X
+		sta menu_box_x
+		lda #MENUBOX1_Y
+		sta menu_box_y
+		jmp @SetTile
+
+	@Second:
+
+		lda #MENUBOX2_X
+		sta menu_box_x
+		lda #MENUBOX2_Y
+		sta menu_box_y
+
+	@SetTile:
+
+		lda #MENUBOX_TILE
+		sta menu_box_tile
+		jmp DrawMenuBoxTiles
+
+.endproc
+
+.proc RemoveBox
+
+	lda menu_selection_old
+	cmp #SELECTED_NEW_GAME
+	beq @Play
+	cmp #SELECTED_GAME_MODES
+	beq @Second
+	cmp #SELECTED_MENU
+	beq @Second
+	rts
+
+	@Play:
+
+		lda #MENUBOX1_X
+		sta menu_box_x
+		lda #MENUBOX1_Y
+		sta menu_box_y
+		jmp @SetTile
+
+	@Second:
+
+		lda #MENUBOX2_X
+		sta menu_box_x
+		lda #MENUBOX2_Y
+		sta menu_box_y
+
+	@SetTile:
+
+		lda #MENUBOX_BLANK_TILE
+		sta menu_box_tile
+		jmp DrawMenuBoxTiles
+
+.endproc
+
+.proc DrawMenuBoxTiles
+
+	lda menu_box_x
+	clc
+	adc #(MENUBOX_WIDTH - 1)
+	sta menu_box_right
+	lda menu_box_y
+	clc
+	adc #(MENUBOX_HEIGHT - 1)
+	sta menu_box_bottom
+	lda menu_box_x
+	sta menu_box_col
+
+	@Top:
+
+		ldx menu_box_col
+		ldy menu_box_y
+		lda menu_box_tile
+		jsr WriteMenuTile
+		lda menu_box_col
+		cmp menu_box_right
+		beq @BottomStart
+		inc menu_box_col
+		jmp @Top
+
+	@BottomStart:
+
+		lda menu_box_x
+		sta menu_box_col
+
+	@Bottom:
+
+		ldx menu_box_col
+		ldy menu_box_bottom
+		lda menu_box_tile
+		jsr WriteMenuTile
+		lda menu_box_col
+		cmp menu_box_right
+		beq @SidesStart
+		inc menu_box_col
+		jmp @Bottom
+
+	@SidesStart:
+
+		lda menu_box_y
+		clc
+		adc #1
+		sta menu_box_row
+
+	@Sides:
+
+		lda menu_box_row
+		cmp menu_box_bottom
+		beq @Done
+		ldx menu_box_x
+		ldy menu_box_row
+		lda menu_box_tile
+		jsr WriteMenuTile
+		ldx menu_box_right
+		ldy menu_box_row
+		lda menu_box_tile
+		jsr WriteMenuTile
+		inc menu_box_row
+		jmp @Sides
+
+	@Done:
+
+		rts
+
+.endproc
+
+.endif ; MENU_UI_S

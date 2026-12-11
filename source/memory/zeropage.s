@@ -34,6 +34,17 @@ trigonometrySign:	.res 1
 ; Controller
 buttons:		.res 1
 buttons_old:    .res 1
+menu_selection: .res 1
+menu_selection_old: .res 1
+game_modes: .res 1
+player_died_this_frame: .res 1
+menu_box_x: .res 1
+menu_box_y: .res 1
+menu_box_right: .res 1
+menu_box_bottom: .res 1
+menu_box_col: .res 1
+menu_box_row: .res 1
+menu_box_tile: .res 1
 
 ; ==========================================
 ; ENEMY SYSTEM

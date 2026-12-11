@@ -1,8 +1,8 @@
 ; ==========================================
 ; Handle state setting and updating
 ;
-; Contributors: 
-; Georgi Georgiev, Tycho van E. 
+; Contributors:
+; Georgi Georgiev, Tycho van E.
 ; =============================
 
 .ifndef STATE_MACHINE_S
@@ -13,245 +13,162 @@ STATE_MACHINE_S = 1
 .include "gameplay/states/playing_state.s"
 .include "gameplay/states/paused_state.s"
 .include "gameplay/states/gameover_state.s"
-
-
+.include "gameplay/menu_ui.s"
 
 .segment "ZEROPAGE"
     next_state:     .res 1
     game_state:     .res 1
 ; endsegment ZEROPAGE
 
-
-
 .segment "CODE"
-    ; =============================
-    ; Change the gamestate to the selected and handle the necessary switch (if applicable).
-    ; =============================
-    .proc change_gamestate
-        lda next_state
+; =============================
+; Change the gamestate to the selected and handle the necessary switch (if applicable).
+; =============================
+.proc change_gamestate
 
-        ; Don't transition if we're already in this state
-        cmp game_state
-        beq @Done
-            ; Exit current state
-            ; jsr onexit_state_current      ; TEMPORARILY DISABLED SINCE NOT IN USE
+	lda next_state
+	cmp game_state
+	beq @Done
+	sta game_state
+	jsr onenter_state_current
 
-            ; Change state
-            lda next_state
-            sta game_state
+	@Done:
 
-            ; Enter new state
-            ; jsr onenter_stsate_current    ; TEMPORARILY DISABLED SINCE NOT IN USE
-        @Done:  
-        
-        rts
-    .endproc ; try_set_gamestate
+		rts
 
+.endproc
 
+.proc onenter_state_current
 
+	lda game_state
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; =============================
-    ; Handle what happens when game shifts to this state
-    ; =============================
-    ; .proc onenter_state_current
-    ;     lda game_state
+	cmp #STATE_MENU
+	beq @Menu
 
-    ;     cmp #STATE_MENU
-    ;     beq @Menu
+	;cmp #STATE_PLAYING
+	;beq @Playing
 
-    ;     cmp #STATE_PLAYING
-    ;     beq @Playing
+	;cmp #STATE_PAUSED
+	;beq @Paused
 
-    ;     cmp #STATE_PAUSED
-    ;     beq @Paused
+	cmp #STATE_GAME_OVER
+	beq @GameOver
 
-    ;     cmp #STATE_GAME_OVER
-    ;     beq @GameOver
+	rts
 
-    ;     rts
+	@Menu:
 
-    ;     @Menu:
-    ;         jmp onenter_menu
-    ;     ;
+		jmp onenter_menu
 
-    ;     @Playing:
-    ;         jmp onenter_playing
-    ;     ;
+	@GameOver:
 
-    ;     @Paused:
-    ;         jmp onenter_paused
-    ;     ;
+		jmp onenter_gameover
 
-    ;     @GameOver:
-    ;         jmp onenter_gameover
-    ;     ;
-    ; .endproc ; onenter_state_current
+.endproc
 
+.proc update_state_current
 
+	lda game_state
 
-    ; =============================
-    ; Update runtime logic
-    ; =============================
-    .proc update_state_current
-        lda game_state
+	cmp #STATE_MENU
+	beq @Menu
 
-        cmp #STATE_MENU
-        beq @Menu
+	cmp #STATE_PLAYING
+	beq @Playing
 
-        cmp #STATE_PLAYING
-        beq @Playing
+	cmp #STATE_PAUSED
+	beq @Paused
 
-        cmp #STATE_PAUSED
-        beq @Paused
+	cmp #STATE_GAME_OVER
+	beq @GameOver
 
-        cmp #STATE_GAME_OVER
-        beq @GameOver
+	rts
 
-        rts
+	@Menu:
 
-        @Menu:
-            jmp update_menu
-        ;
+		jmp update_menu
+		;
 
-        @Playing:
-            jmp update_playing
-        ;
+	@Playing:
 
-        @Paused:
-            jmp update_paused
-        ;
+		jmp update_playing
+		;
 
-        @GameOver:
-            jmp update_gameover
-        ;
-    .endproc
+	@Paused:
 
+		jmp update_paused
+		;
 
+	@GameOver:
 
-    ; =============================
-    ; Set drawing data used for sprites
-    ; =============================
-    .proc draw_state_current
-        ; Prepare the OAM buffer.
-        jsr ppu_clear_oam
+		jmp update_gameover
+		;
 
-        ; Get the current game state and jump to its handler 
-        lda game_state
-        cmp #STATE_MENU
-        beq @Menu
+.endproc
 
-        cmp #STATE_PLAYING
-        beq @Playing
+; =============================
+; Set drawing data used for sprites
+; =============================
 
-        cmp #STATE_PAUSED
-        beq @Paused
+.proc draw_state_current	; Menu and Game over don't use normal drawing so they have been removed
 
-        cmp #STATE_GAME_OVER
-        beq @GameOver
+	; Prepare the OAM buffer.
+	jsr ppu_clear_oam
 
-        rts
+	; Get the current game state and jump to its handler
+	lda game_state
 
-        ; Handle drawing based on gotten state
-        @Menu:
-            jmp draw_menu
-        ;
+	cmp #STATE_PLAYING
+	beq @Playing
 
-        @Playing:
-            jmp draw_playing
-        ;
+	cmp #STATE_PAUSED
+	beq @Paused
 
-        @Paused:
-            jmp draw_paused
-        ;
+	rts
 
-        @GameOver:
-            jmp draw_gameover
-        ;
+	; Handle drawing based on gotten state
 
-    .endproc ; draw_state_current
+	@Playing:
 
+		jmp draw_playing
+		;
 
+	@Paused:
 
-    ; =============================
-    ; Handle on screen text drawing (called in NMI)
-    ; =============================
-    .proc draw_hud_state_current
-        ; Get the current game state and jump to its handler 
-        lda game_state
-        cmp #STATE_MENU
-        beq @Menu
+		jmp draw_paused
+		;
 
-        cmp #STATE_PLAYING
-        beq @Playing
+.endproc ; draw_state_current
 
-        cmp #STATE_PAUSED
-        beq @Paused
+; =============================
+; Handle on screen text drawing (called in NMI)
+; =============================
 
-        cmp #STATE_GAME_OVER
-        beq @GameOver
+.proc draw_hud_state_current	; Menu and Game over don't use normal drawing so they have been removed
 
-        rts
+	; Get the current game state and jump to its handler
+	lda game_state
 
-        ; Handle drawing based on gotten state
-        @Menu:
-            jmp draw_hud_menu
-        ;
+	cmp #STATE_PLAYING
+	beq @Playing
 
-        @Playing:
-            jmp draw_hud_playing
-        ;
+	cmp #STATE_PAUSED
+	beq @Paused
 
-        @Paused:
-            jmp draw_hud_paused
-        ;
+	rts
 
-        @GameOver:
-            jmp draw_hud_gameover
-        ;
+	; Handle drawing based on gotten state
 
-    .endproc ; draw_hud_state_current
+	@Playing:
 
+		jmp draw_hud_playing
+		;
 
+	@Paused:
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; =============================
-    ; Handle what happens when game shifts out of this state
-    ; =============================
-    ; .proc onexit_state_current
-    ;     lda game_state
+		jmp draw_hud_paused
+		;
 
-    ;     cmp #STATE_MENU
-    ;     beq @Menu
-
-    ;     cmp #STATE_PLAYING
-    ;     beq @Playing
-
-    ;     cmp #STATE_PAUSED
-    ;     beq @Paused
-
-    ;     cmp #STATE_GAME_OVER
-    ;     beq @GameOver
-
-    ;     rts
-
-    ;     @Menu:
-    ;         jmp onexit_menu
-    ;     ;
-
-    ;     @Playing:
-    ;         jmp onexit_playing
-    ;     ;
-
-    ;     @Paused:
-    ;         jmp onexit_paused
-    ;     ;
-
-    ;     @GameOver:
-    ;         jmp onexit_gameover
-    ;     ;
-    ; .endproc ; onexit_state_current
-; endsegment CODE
-
+.endproc
 
 .endif ; STATE_MACHINE_S
