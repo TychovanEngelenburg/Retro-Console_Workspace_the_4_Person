@@ -1,57 +1,68 @@
-; Handle logic updates and drawing while in the main menu state.
+; ==========================================
+; Handle logic updates and drawing while in the main menu state
+;
+; Contributors: 
+; Georgi Georgiev, Tycho van E. 
+; =============================
+
 .ifndef MENU_STATE_S
 MENU_STATE_S = 1
 
 .include "input.s"
 .include "gameplay/gameplay.s"
 
+
+
 .segment "CODE"
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts to this state
+    ; ; =============================
+    ; .proc onenter_menu
+    ;     rts
+    ; .endproc
 
-.proc onenter_menu
 
-	lda #SELECTED_NEW_GAME
-	sta menu_selection
-	sta menu_selection_old
-	jmp DrawMenuScreen
 
-.endproc
+    ; =============================
+    ; Update runtime logic
+    ; =============================
+    .proc update_menu
+        jsr IsStartPressed
+        beq @StartNotPressed
+            jmp StartNewGame ; Start new game, do not continue updating
+        @StartNotPressed:
 
-.proc update_menu
+        rts
+    .endproc
 
-	lda menu_selection
-	sta menu_selection_old
-	ldx #SELECTED_NEW_GAME
-	ldy #SELECTED_GAME_MODES
-	jsr UpdateMenuSelection
 
-	lda menu_selection
-	cmp menu_selection_old
-	beq @CheckButton
-	jsr RedrawMenuBox
 
-	@CheckButton:
+    ; =============================
+    ; Set drawing data used for sprites
+    ; =============================
+    .proc draw_menu
+        rts
+    .endproc
 
-		jsr IsButtonPressed
-		beq @Done
-		lda menu_selection
-		cmp #SELECTED_NEW_GAME
-		beq @Play
-		cmp #SELECTED_GAME_MODES
-		beq @GameModes
-		rts
 
-	@Play:
 
-		jmp StartNewGame
+    ; =============================
+    ; Handle on screen text drawing (called in NMI)
+    ; =============================
+    .proc draw_hud_menu
+        rts
+    .endproc ; draw_hud_menu
 
-	@GameModes:
 
-		; The Game Modes screen is not implemented yet.
 
-	@Done:
-
-		rts
-
-.endproc
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts out of this state
+    ; ; =============================
+    ; .proc onexit_menu
+    ;     rts
+    ; .endproc
+; endsegment CODE
 
 .endif ; MENU_STATE_S

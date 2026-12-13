@@ -1,4 +1,10 @@
-; Handle logic updates and drawing while in the game-over state.
+; ==========================================
+; Handle logic updates and drawing while in the gameover state
+;
+; Contributors: 
+; Georgi Georgiev, Tycho van E. 
+; =============================
+
 .ifndef GAMEOVER_STATE_S
 GAMEOVER_STATE_S = 1
 
@@ -6,54 +12,63 @@ GAMEOVER_STATE_S = 1
 .include "macros.inc"
 .include "input.s"
 
+
+
 .segment "CODE"
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts to this state
+    ; ; =============================
+    ; .proc onenter_gameover
+    ;     rts
+    ; .endproc ; onenter_gameover
 
-.proc onenter_gameover
 
-	lda #SELECTED_NEW_GAME
-	sta menu_selection
-	sta menu_selection_old
-	jmp DrawMenuScreen
 
-.endproc
+    ; =============================
+    ; Update runtime logic
+    ; =============================
+    .proc update_gameover
+        jsr IsStartPressed
+        beq @StartNotPressed
+            CHANGE_STATE #STATE_MENU
+            rts ; Do not continue updating
+        @StartNotPressed:
 
-.proc update_gameover
+        rts
+    .endproc ; update_gameover
 
-	lda menu_selection
-	sta menu_selection_old
-	ldx #SELECTED_MENU
-	ldy #SELECTED_NEW_GAME
-	jsr UpdateMenuSelection
 
-	lda menu_selection
-	cmp menu_selection_old
-	beq @CheckButton
-	jsr RedrawMenuBox
 
-	@CheckButton:
+    ; =============================
+    ; Set drawing data used for sprites
+    ; =============================
+    .proc draw_gameover
+        ; Draw the playing state
+        jsr draw_playing
 
-		jsr IsButtonPressed
-		beq @Done
-		lda menu_selection
-		cmp #SELECTED_NEW_GAME
-		beq @PlayAgain
-		lda menu_selection
-		cmp #SELECTED_MENU
-		beq @GoToMenu
+        ; TODO: Draw paused text over top of playing state
+        rts
+    .endproc ; draw_gameover
 
-	@Done:
 
-		rts
 
-	@PlayAgain:
+    ; =============================
+    ; Handle on screen text drawing (called in NMI)
+    ; =============================
+    .proc draw_hud_gameover
+        rts
+    .endproc ; draw_hud_playing
 
-		jmp StartNewGame
 
-	@GoToMenu:
 
-		CHANGE_STATE #STATE_MENU
-		rts
-
-.endproc
+    ; TEMPORARILY DISABLED SINCE NOT IN USE
+    ; ; =============================
+    ; ; Handle what happens when game shifts out of this state
+    ; ; =============================
+    ; .proc onexit_gameover
+    ;     rts
+    ; .endproc ; onexit_gameover
+; endsegment CODE
 
 .endif ; GAMEOVER_STATE_S

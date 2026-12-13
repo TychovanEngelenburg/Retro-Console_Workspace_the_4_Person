@@ -184,9 +184,6 @@ PLAYER_S = 1
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda game_modes
-            and #MODE_LAVAWALL
-            bne @lavaWallDeath
             jsr world_to_tile   ; Update tile from previously set world pos 
             jsr tile_to_world   ; Get the top left of the last loaded tile
 
@@ -199,9 +196,6 @@ PLAYER_S = 1
         @no_collision:
             rts
         ; 
-        @lavaWallDeath:
-            jsr KillPlayer
-            rts
     .endproc
 
     .proc player_move_left
@@ -233,9 +227,6 @@ PLAYER_S = 1
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda game_modes
-            and #MODE_LAVAWALL
-            bne @lavaWallDeath
             lda map_world_x
             and #TILE_MASK          ; Left edge of the wall tile
             clc
@@ -248,9 +239,6 @@ PLAYER_S = 1
         @no_collision:
             rts
         ;
-        @lavaWallDeath:
-            jsr KillPlayer
-            rts
     .endproc
 
     .proc player_move_down
@@ -290,9 +278,6 @@ PLAYER_S = 1
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda game_modes
-            and #MODE_LAVAWALL
-            bne @lavaWallDeath
             lda map_world_y
             and #TILE_MASK          ; Top edge of the wall tile
             sec
@@ -305,9 +290,6 @@ PLAYER_S = 1
         @no_collision:
             rts
         ;
-        @lavaWallDeath:
-            jsr KillPlayer
-            rts
     .endproc
 
     .proc player_move_up
@@ -343,9 +325,6 @@ PLAYER_S = 1
         bcc @no_collision               ; If no collision, skip over collision handling
 
         @collision:
-            lda game_modes
-            and #MODE_LAVAWALL
-            bne @lavaWallDeath
             lda map_world_y
             and #TILE_MASK          ; Top edge of the wall tile
             clc
@@ -362,9 +341,6 @@ PLAYER_S = 1
         @no_collision:
             rts
         ;
-        @lavaWallDeath:
-            jsr KillPlayer
-            rts
     .endproc
 
 

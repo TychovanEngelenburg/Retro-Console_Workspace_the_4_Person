@@ -38,8 +38,6 @@ INPUT_S = 1
         and #BUTTON_LEFT
         beq LEFT_NOT_PRESSED   ; if left == 0
             jsr player_move_left
-            lda player_died_this_frame
-            bne RETURN
     
             ; lda rectAX ; get the current X position
             ; sec ; set the carry flag, for substraction
@@ -58,8 +56,6 @@ INPUT_S = 1
             and #BUTTON_RIGHT
             beq RIGHT_NOT_PRESSED
                 jsr player_move_right
-                lda player_died_this_frame
-                bne RETURN
 
                 ; lda rectAX ; get current x position
                 ; clc ; clear carry for addition
@@ -77,8 +73,6 @@ INPUT_S = 1
             and #BUTTON_UP
             beq UP_NOT_PRESSED
                 jsr player_move_up
-                lda player_died_this_frame
-                bne RETURN
 
                 ; lda rectAY ; get current y position
                 ; sec ; set carry flag for substraction
@@ -98,8 +92,6 @@ INPUT_S = 1
             and #BUTTON_DOWN
             beq RETURN
                 jsr player_move_down
-                lda player_died_this_frame
-                bne RETURN
 
                 ; lda rectAY ; get current y position
                 ; clc ; clear the carry flag for addition
@@ -113,7 +105,6 @@ INPUT_S = 1
                 ; sta rectAY ; store the new position
 
         RETURN:
-        @Done:
             rts
     .endproc
 
