@@ -8,8 +8,8 @@
 .ifndef PPU_S ; Include guard
 PPU_S = 1
 
-.include "constants.inc"
-.include "macros.inc"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
 
 
 .segment "ZEROPAGE"

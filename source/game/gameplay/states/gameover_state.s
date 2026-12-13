@@ -8,9 +8,9 @@
 .ifndef GAMEOVER_STATE_S
 GAMEOVER_STATE_S = 1
 
-.include "constants.inc"
-.include "macros.inc"
-.include "input.s"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
+.include "nes_lib/hardware/input.s"
 
 
 

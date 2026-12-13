@@ -9,9 +9,9 @@
 .ifndef NMI_S
 NMI_S = 1
 
-.include "constants.inc"
-.include "gameplay/state_machine.s"
-.include "macros.inc"
+.include "nes_lib/constants/constants.inc"
+.include "game/gameplay/state_machine.s"
+.include "nes_lib/macros.inc"
 
   ; =============================
 

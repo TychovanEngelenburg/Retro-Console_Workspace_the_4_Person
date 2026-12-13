@@ -2,7 +2,7 @@
 
 .ifndef INPUT_S ; Include guard
 INPUT_S = 1
-.include "level/player.s"
+.include "game/player/player.s"
 
 .segment "CODE"
     .proc read_input

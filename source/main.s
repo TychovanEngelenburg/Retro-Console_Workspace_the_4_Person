@@ -14,34 +14,34 @@ MAIN_S = 1
 ; ==========================================
 ; FILE INCLUDES
 ; ==========================================
-.include "constants.inc"
-.include "macros.inc"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
 
 
 .include "cartridge/header.s"
 .include "cartridge/vectors.s"
 
-.include "mathematics/multiply8x8.s"
-.include "mathematics/trigonometry.s"
-.include "collision/rectangle_rectangle.s"
+.include "nes_lib/mathematics/multiply8x8.s"
+.include "nes_lib/mathematics/trigonometry.s"
+.include "game/collision/rectangle_rectangle.s"
 
 
-.include "gameplay/state_machine.s"
+.include "game/gameplay/state_machine.s"
 
-.include "interrupts/reset.s"
-.include "interrupts/nmi.s"
+.include "nes_lib/hardware/interrupts/reset.s"
+.include "nes_lib/hardware/interrupts/nmi.s"
 
-.include "level/level_loader.s"
+.include "game/level/level_loader.s"
 
-.include "memory/zeropage.s"
+.include "game/memory/zeropage.s"
 
 .include "resources/resources.inc"
 
-.include "ppu.s"
-.include "input.s"
-.include "audio/apu.s"
+.include "nes_lib/hardware/ppu.s"
+.include "nes_lib/hardware/input.s"
+.include "nes_lib/hardware/apu.s"
 
-.include "audio/famistudio_ca65.s"
+.include "nes_lib/audio/famistudio_ca65.s"
 
 
 

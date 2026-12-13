@@ -9,11 +9,11 @@
 .ifndef RESET_S
 RESET_S = 1
 
-.include "./macros.inc"
-.include "./resources/resources.inc"
+.include "nes_lib/macros.inc"
+.include "resources/resources.inc"
 
-.include "./constants.inc"
-.include "./level/map_logic.s"
+.include "nes_lib/constants/constants.inc"
+.include "game/level/map_logic.s"
 
 
 

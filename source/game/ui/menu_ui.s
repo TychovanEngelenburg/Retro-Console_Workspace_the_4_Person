@@ -4,8 +4,8 @@
 .ifndef MENU_UI_S
 MENU_UI_S = 1
 
-.include "constants.inc"
-.include "macros.inc"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
 
 .segment "CODE"
 

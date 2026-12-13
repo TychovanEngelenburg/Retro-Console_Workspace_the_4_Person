@@ -10,8 +10,8 @@
 .ifndef GOAL_S
 GOAL_S = 1
 
-.include "collision/rectangle_rectangle.s"
-.include "constants.inc"
+.include "game/collision/rectangle_rectangle.s"
+.include "nes_lib/constants/constants.inc"
 
 
 

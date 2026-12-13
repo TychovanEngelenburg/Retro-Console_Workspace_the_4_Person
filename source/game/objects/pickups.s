@@ -9,7 +9,7 @@
 .ifndef PICKUP_LOADER_S
 PICKUP_LOADER_S = 1
 
-.include "constants.inc"
+.include "nes_lib/constants/constants.inc"
 
 
 

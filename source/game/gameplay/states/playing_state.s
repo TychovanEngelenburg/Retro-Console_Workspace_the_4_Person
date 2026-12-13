@@ -8,16 +8,16 @@
 .ifndef PLAYING_STATE_S
 PLAYING_STATE_S = 1
 
-.include "constants.inc"
-.include "macros.inc"
-.include "input.s"
-.include "gameplay/timer.s"
-.include "gameplay/goal/goal.s"
-.include "gameplay/pickups/pickups.s"
-.include "enemies/enemy_loader.s"
-.include "enemies/enemy_update.s"
-.include "enemies/enemy_collision.s"
-.include "level/level_loader.s"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
+.include "nes_lib/hardware/input.s"
+.include "game/gameplay/timer.s"
+.include "game/objects/goal.s"
+.include "game/objects/pickups.s"
+.include "game/enemies/enemy_loader.s"
+.include "game/enemies/enemy_update.s"
+.include "game/enemies/enemy_collision.s"
+.include "game/level/level_loader.s"
 .include "debug/cheatcode.s"
 
 

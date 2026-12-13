@@ -1,9 +1,9 @@
 .ifndef CHEATCODE_S
 CHEATCODE_S = 1
 
-.include "constants.inc"
-.include "input.s"
-.include "memory/zeropage.s"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/hardware/input.s"
+.include "game/memory/zeropage.s"
 
 .segment "RODATA"
 

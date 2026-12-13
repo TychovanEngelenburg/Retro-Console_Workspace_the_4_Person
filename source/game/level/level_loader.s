@@ -8,15 +8,15 @@
 .ifndef LEVEL_LOADER_S
 LEVEL_LOADER_S = 1
 
-.include "level/levels/level1.inc"
-.include "level/levels/level2.inc"
-.include "level/levels/level3.inc"
-.include "level/levels/level4.inc"
-.include "level/levels/level5.inc"
+.include "game/level/levels/level1.inc"
+.include "game/level/levels/level2.inc"
+.include "game/level/levels/level3.inc"
+.include "game/level/levels/level4.inc"
+.include "game/level/levels/level5.inc"
 
 
-.include "gameplay/pickups/pickups.s"
-.include "enemies/enemy_loader.s"
+.include "game/objects/pickups.s"
+.include "game/enemies/enemy_loader.s"
 
 
 

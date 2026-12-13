@@ -1,10 +1,10 @@
 .ifndef GAMEPLAY_S
 GAMEPLAY_S = 1
 
-.include "constants.inc"
-.include "macros.inc"
-.include "gameplay/timer.s"
-.include "level/level_loader.s"
+.include "nes_lib/constants/constants.inc"
+.include "nes_lib/macros.inc"
+.include "game/gameplay/timer.s"
+.include "game/level/level_loader.s"
 
 
 

@@ -9,7 +9,7 @@
 .ifndef PLAYER_S
 PLAYER_S = 1
 
-.include "map_logic.s"
+.include "game/level/map_logic.s"
 
 
 
