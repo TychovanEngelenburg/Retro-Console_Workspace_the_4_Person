@@ -2,25 +2,30 @@
 ; Handle logic updates and drawing while in the main menu state
 ;
 ; Contributors: 
-; Georgi Georgiev, Tycho van E. 
+; Aslan, Georgi Georgiev, Tycho van E. 
 ; =============================
 
 .ifndef MENU_STATE_S
 MENU_STATE_S = 1
 
+.include "constants.inc"
+.include "macros.inc"
 .include "input.s"
 .include "gameplay/gameplay.s"
+.include "gameplay/menu_ui.s"
 
 
 
 .segment "CODE"
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts to this state
-    ; ; =============================
-    ; .proc onenter_menu
-    ;     rts
-    ; .endproc
+    ; =============================
+    ; Handle what happens when game shifts to this state
+    ; =============================
+    .proc onenter_menu
+        lda #SELECTED_NEW_GAME
+        sta menu_selection
+        sta menu_selection_old
+        jmp DrawMenuScreen
+    .endproc
 
 
 
@@ -28,12 +33,45 @@ MENU_STATE_S = 1
     ; Update runtime logic
     ; =============================
     .proc update_menu
-        jsr IsStartPressed
-        beq @StartNotPressed
-            jmp StartNewGame ; Start new game, do not continue updating
-        @StartNotPressed:
+        lda menu_selection
+        sta menu_selection_old
 
+        ldx #SELECTED_NEW_GAME
+        ldy #SELECTED_GAME_MODES
+        jsr UpdateMenuSelection
+
+        lda menu_selection
+        cmp menu_selection_old
+        beq @CheckStartPressed ; Skip redraw if no change in selection
+
+        
+        jsr RedrawMenuBox
+
+        @CheckStartPressed:
+            jsr IsStartPressed
+            beq @StartNotPressed
+                lda menu_selection ; Load current selected button
+
+                cmp #SELECTED_NEW_GAME 
+                beq @Play
+
+                cmp #SELECTED_GAME_MODES   
+                beq @ChangeMode
+            @StartNotPressed:
+        ;
         rts
+
+        ; Handle start button
+        @Play:
+            jmp StartNewGame
+        ;
+
+        @ChangeMode:
+            lda game_modes
+            eor #MODE_LAVAWALL
+            sta game_modes
+            jmp RedrawMenuMode
+        ;
     .endproc
 
 
@@ -56,13 +94,12 @@ MENU_STATE_S = 1
 
 
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts out of this state
-    ; ; =============================
-    ; .proc onexit_menu
-    ;     rts
-    ; .endproc
+    ; =============================
+    ; Handle what happens when game shifts out of this state
+    ; =============================
+    .proc onexit_menu
+        rts
+    .endproc
 ; endsegment CODE
 
 .endif ; MENU_STATE_S

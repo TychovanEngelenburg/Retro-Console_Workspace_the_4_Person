@@ -23,7 +23,27 @@ GAMEPLAY_S = 1
         ; Enter playing state
         CHANGE_STATE #STATE_PLAYING
 
+        ; Restore the gameplay palette after the menu palette.
+        jsr ppu_disable
+        jsr ppu_load_palette
+
         ; Load level, player, enemies, pickups
         jmp load_current_level
     .endproc
+
+    .proc KillPlayer
+        ; Player died: increment death counter
+        inc player_deaths
+
+        ; lda #1
+        ; sta player_died_this_frame
+    
+        ; Play death sound
+        PLAY_SFX #SFX_DEATH ; Play the death sound effect
+
+        ; Restart current level
+        jmp load_current_level
+        rts
+    .endproc
+
 .endif; GAMEPLAY_S

@@ -22,13 +22,12 @@ PLAYING_STATE_S = 1
 
 
 .segment "CODE"
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts to this state
-    ; ; =============================
-    ; .proc onenter_playing  
-    ;     rts
-    ; .endproc ; onenter_playing
+    ; =============================
+    ; Handle what happens when game shifts to this state
+    ; =============================
+    .proc onenter_playing  
+        rts
+    .endproc ; onenter_playing
 
 
 
@@ -51,14 +50,7 @@ PLAYING_STATE_S = 1
         ;Check if player touched an enemy (if they died)
         jsr CheckEnemyCollisions
         beq @NoCollisions
-            ; Player died: increment death counter
-            inc player_deaths
-
-            ; Play death sound
-            PLAY_SFX #SFX_DEATH ; Play the death sound effect
-
-            ; Restart current level
-            jmp load_current_level
+            jsr KillPlayer
         @NoCollisions:
 
 
@@ -130,13 +122,12 @@ PLAYING_STATE_S = 1
 
 
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts out of this state
-    ; ; =============================
-    ; .proc onexit_playing
-    ;     rts
-    ; .endproc ; onexit_playing
+    ; =============================
+    ; Handle what happens when game shifts out of this state
+    ; =============================
+    .proc onexit_playing
+        rts
+    .endproc ; onexit_playing
 ; endsegment CODE
 
 .endif ; PLAYING_STATE_S

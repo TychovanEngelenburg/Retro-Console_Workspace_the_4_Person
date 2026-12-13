@@ -35,11 +35,27 @@ RESOURCES_INC = 1
     .byte $0f, $16, $11, $0f
     .byte $0f, $12, $1a, $0f
     .byte $0f, $38, $15, $0f
-  ;
-  ; Text (Write the variable name and whatever text you want to write to the screen here)
-  ; If you would like to write a number afterwards, like LIVES: 3, you should write that in nmi.s, with the calculated end address of the text already drawn (example there)
+    ;
+    ; Text (Write the variable name and whatever text you want to write to the screen here)
+    ; If you would like to write a number afterwards, like LIVES: 3, you should write that in nmi.s, with the calculated end address of the text already drawn (example there)
     text_lives: .asciiz "LIVES:"
 
+    ; Main menu
+    text_menu_title: .asciiz "MAIN MENU"
+    text_menu_play: .asciiz "PLAY"
+    text_menu_modes: .asciiz "GAME MODE"
+    text_mode_standard: .asciiz " STANDARD"
+    text_mode_lavawall: .asciiz "LAVA WALL"
+
+    ; Game-over screen
+    text_end_title: .asciiz "GAME OVER"
+    text_end_play_again: .asciiz "PLAY AGAIN"
+    text_end_menu: .asciiz "MENU"
+    text_end_deaths: .asciiz "DEATHS:"
+    text_end_time: .asciiz "TIME (SEC):"
+
+    ; Pause overlay
+    text_paused: .asciiz "PAUSED"
 ; endsegment RODATA
 
 .segment "TILES"

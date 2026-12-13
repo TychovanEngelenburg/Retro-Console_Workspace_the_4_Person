@@ -34,14 +34,14 @@ STATE_MACHINE_S = 1
         cmp game_state
         beq @Done
             ; Exit current state
-            ; jsr onexit_state_current      ; TEMPORARILY DISABLED SINCE NOT IN USE
+            jsr onexit_state_current    
 
             ; Change state
             lda next_state
             sta game_state
 
             ; Enter new state
-            ; jsr onenter_stsate_current    ; TEMPORARILY DISABLED SINCE NOT IN USE
+            jsr onenter_state_current   
         @Done:  
         
         rts
@@ -50,43 +50,42 @@ STATE_MACHINE_S = 1
 
 
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
     ; =============================
     ; Handle what happens when game shifts to this state
     ; =============================
-    ; .proc onenter_state_current
-    ;     lda game_state
+    .proc onenter_state_current
+        lda game_state
 
-    ;     cmp #STATE_MENU
-    ;     beq @Menu
+        cmp #STATE_MENU
+        beq @Menu
 
-    ;     cmp #STATE_PLAYING
-    ;     beq @Playing
+        cmp #STATE_PLAYING
+        beq @Playing
 
-    ;     cmp #STATE_PAUSED
-    ;     beq @Paused
+        cmp #STATE_PAUSED
+        beq @Paused
 
-    ;     cmp #STATE_GAME_OVER
-    ;     beq @GameOver
+        cmp #STATE_GAME_OVER
+        beq @GameOver
 
-    ;     rts
+        rts
 
-    ;     @Menu:
-    ;         jmp onenter_menu
-    ;     ;
+        @Menu:
+            jmp onenter_menu
+        ;
 
-    ;     @Playing:
-    ;         jmp onenter_playing
-    ;     ;
+        @Playing:
+            jmp onenter_playing
+        ;
 
-    ;     @Paused:
-    ;         jmp onenter_paused
-    ;     ;
+        @Paused:
+            jmp onenter_paused
+        ;
 
-    ;     @GameOver:
-    ;         jmp onenter_gameover
-    ;     ;
-    ; .endproc ; onenter_state_current
+        @GameOver:
+            jmp onenter_gameover
+        ;
+    .endproc ; onenter_state_current
 
 
 
@@ -214,43 +213,42 @@ STATE_MACHINE_S = 1
 
 
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
     ; =============================
     ; Handle what happens when game shifts out of this state
     ; =============================
-    ; .proc onexit_state_current
-    ;     lda game_state
+    .proc onexit_state_current
+        lda game_state
 
-    ;     cmp #STATE_MENU
-    ;     beq @Menu
+        cmp #STATE_MENU
+        beq @Menu
 
-    ;     cmp #STATE_PLAYING
-    ;     beq @Playing
+        cmp #STATE_PLAYING
+        beq @Playing
 
-    ;     cmp #STATE_PAUSED
-    ;     beq @Paused
+        cmp #STATE_PAUSED
+        beq @Paused
 
-    ;     cmp #STATE_GAME_OVER
-    ;     beq @GameOver
+        cmp #STATE_GAME_OVER
+        beq @GameOver
 
-    ;     rts
+        rts
 
-    ;     @Menu:
-    ;         jmp onexit_menu
-    ;     ;
+        @Menu:
+            jmp onexit_menu
+        ;
 
-    ;     @Playing:
-    ;         jmp onexit_playing
-    ;     ;
+        @Playing:
+            jmp onexit_playing
+        ;
 
-    ;     @Paused:
-    ;         jmp onexit_paused
-    ;     ;
+        @Paused:
+            jmp onexit_paused
+        ;
 
-    ;     @GameOver:
-    ;         jmp onexit_gameover
-    ;     ;
-    ; .endproc ; onexit_state_current
+        @GameOver:
+            jmp onexit_gameover
+        ;
+    .endproc ; onexit_state_current
 ; endsegment CODE
 
 
