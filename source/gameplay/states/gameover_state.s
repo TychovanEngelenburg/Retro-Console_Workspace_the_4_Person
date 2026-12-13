@@ -86,7 +86,7 @@ GAMEOVER_STATE_S = 1
     ; Handle on screen text drawing (called in NMI)
     ; =============================
     .proc draw_hud_gameover
-        DRAW_STAT #20, #8, player_deaths
+        DRAW_STAT_16 #20, #8, player_deaths
         DRAW_STAT_16 #20, #9, current_time
         rts
     .endproc ; draw_hud_playing

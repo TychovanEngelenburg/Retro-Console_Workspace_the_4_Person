@@ -24,7 +24,7 @@ LEVEL_LOADER_S = 1
 
     LevelTable:
         ; Count of how many levels are included
-        .byte 4     ; Count    
+        .byte 5     ; Count    
 
         ; Define levels here (read in order):
         .word Level2    ; current_level == 1

@@ -289,4 +289,46 @@ ENEMY_UPDATE_S = 1
     rts
 .endproc
 
+; ==========================================
+; Draw all active enemies
+; ==========================================
+.proc DrawEnemies
+    ldx #0
+
+@NextEnemy:
+    cpx #MAX_ENEMIES
+    bcs @Done
+
+    cpx enemy_count
+    bcs @Done
+
+    ; Skip inactive enemies
+    lda enemy_y, x
+    cmp #$FF
+    beq @SkipEnemy
+
+    ; Set sprite position
+    lda enemy_x, x
+    sta ppu_sprite_x
+
+    lda enemy_y, x
+    sta ppu_sprite_y
+
+    ; Preserve X during drawing
+    txa
+    pha
+
+    DRAW_SPRITE ppu_sprite_x, ppu_sprite_y, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)
+
+    pla
+    tax
+
+@SkipEnemy:
+    inx
+    jmp @NextEnemy
+
+@Done:
+    rts
+.endproc
+
 .endif ; ENEMY_UPDATE_S

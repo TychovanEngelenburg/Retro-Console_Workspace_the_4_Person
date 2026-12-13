@@ -17,7 +17,8 @@ GAMEPLAY_S = 1
         jsr reset_timer
 
         lda #0
-        sta player_deaths   ; Reset death counter
+        sta player_deaths   ; Reset death counter low byte
+        sta player_deaths+1 ; reset death counter high byte
         sta current_level   ; Start from the first level
 
         ; Enter playing state
@@ -32,18 +33,19 @@ GAMEPLAY_S = 1
     .endproc
 
     .proc KillPlayer
-        ; Player died: increment death counter
+        ; Player died: increment death counter low byte
         inc player_deaths
 
-        ; lda #1
-        ; sta player_died_this_frame
-    
-        ; Play death sound
-        PLAY_SFX #SFX_DEATH ; Play the death sound effect
+        ; if low byte didn't overflow skip high byte
+        bne @PlaySound
+        ; Low byte overflowed (255 -> 0)
+        inc player_deaths+1
 
-        ; Restart current level
-        jmp load_current_level
-        rts
+        @PlaySound:
+            PLAY_SFX #SFX_DEATH ; Play the death sound effect
+
+            ; Restart current level
+            jmp load_current_level
     .endproc
 
 .endif; GAMEPLAY_S

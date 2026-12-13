@@ -90,20 +90,7 @@ PLAYING_STATE_S = 1
         ; Draw player
         DRAW_SPRITE player_pos_x, player_pos_y, #SPRITE_SQUARE, #(SPRITE_PALETTE_1)
 
-        ; Draw enemies
-        ; TODO: loop sprite buffer, draw all enemies. 
-        DRAW_SPRITE enemy_x, enemy_y,     #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) ; Draw enemy 0 (horizontal movement)
-        DRAW_SPRITE enemy_x+1, enemy_y+1, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 1 (vertical movement)       
-        DRAW_SPRITE enemy_x+2, enemy_y+2, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  ; Draw enemy 3 (circular movement)
-        DRAW_SPRITE enemy_x+3, enemy_y+3, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  
-        DRAW_SPRITE enemy_x+4, enemy_y+4, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2)  
-        DRAW_SPRITE enemy_x+5, enemy_y+5, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+6, enemy_y+6, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+7, enemy_y+7, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+8, enemy_y+8, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+9, enemy_y+9, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+10, enemy_y+10, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
-        DRAW_SPRITE enemy_x+11, enemy_y+11, #SPRITE_CIRCLE, #(SPRITE_PALETTE_2) 
+        jsr DrawEnemies
 
         jmp draw_pickups    ; Draw all pickups, tail call, so this automatically does rts
 
@@ -115,7 +102,7 @@ PLAYING_STATE_S = 1
     ; Handle on screen text drawing (called in NMI)
     ; =============================
     .proc draw_hud_playing
-        DRAW_STAT #$1, #$1, player_deaths
+        DRAW_STAT_16 #$1, #$1, player_deaths
         DRAW_STAT_16 #$1, #$2, current_time 
         rts
     .endproc ; draw_hud_playing
