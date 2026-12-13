@@ -16,12 +16,15 @@ GAMEOVER_STATE_S = 1
 
 .segment "CODE"
     ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts to this state
-    ; ; =============================
-    ; .proc onenter_gameover
-    ;     rts
-    ; .endproc ; onenter_gameover
+    ; =============================
+    ; Handle what happens when game shifts to this state
+    ; =============================
+    .proc onenter_gameover
+    	lda #SELECTED_NEW_GAME
+        sta menu_selection
+        sta menu_selection_old
+        jmp DrawMenuScreen
+    .endproc ; onenter_gameover
 
 
 
@@ -29,13 +32,43 @@ GAMEOVER_STATE_S = 1
     ; Update runtime logic
     ; =============================
     .proc update_gameover
-        jsr IsStartPressed
-        beq @StartNotPressed
-            CHANGE_STATE #STATE_MENU
-            rts ; Do not continue updating
-        @StartNotPressed:
+        lda menu_selection
+        sta menu_selection_old
+        
+        ldx #SELECTED_MENU  
+        ldy #SELECTED_NEW_GAME
+        jsr UpdateMenuSelection
 
-        rts
+        lda menu_selection
+        cmp menu_selection_old
+        beq @CheckStartPressed
+
+        jsr RedrawMenuBox
+
+        @CheckStartPressed:
+            jsr IsStartPressed
+            beq @StartNotPressed
+                lda menu_selection ; Load current selected button
+
+                cmp #SELECTED_NEW_GAME
+                beq @PlayAgain
+
+                cmp #SELECTED_MENU
+                beq @GoToMenu
+            @StartNotPressed: 
+        ;
+        
+        rts  
+
+        ; Handle start button
+        @PlayAgain:
+            jmp StartNewGame
+        ;
+        @GoToMenu:
+            CHANGE_STATE #STATE_MENU
+            rts
+        ;
+
     .endproc ; update_gameover
 
 
@@ -44,10 +77,6 @@ GAMEOVER_STATE_S = 1
     ; Set drawing data used for sprites
     ; =============================
     .proc draw_gameover
-        ; Draw the playing state
-        jsr draw_playing
-
-        ; TODO: Draw paused text over top of playing state
         rts
     .endproc ; draw_gameover
 
@@ -57,18 +86,19 @@ GAMEOVER_STATE_S = 1
     ; Handle on screen text drawing (called in NMI)
     ; =============================
     .proc draw_hud_gameover
+        DRAW_STAT #20, #8, player_deaths
+        DRAW_STAT_16 #20, #9, current_time
         rts
     .endproc ; draw_hud_playing
 
 
 
-    ; TEMPORARILY DISABLED SINCE NOT IN USE
-    ; ; =============================
-    ; ; Handle what happens when game shifts out of this state
-    ; ; =============================
-    ; .proc onexit_gameover
-    ;     rts
-    ; .endproc ; onexit_gameover
+    ; =============================
+    ; Handle what happens when game shifts out of this state
+    ; =============================
+    .proc onexit_gameover
+        rts
+    .endproc ; onexit_gameover
 ; endsegment CODE
 
 .endif ; GAMEOVER_STATE_S

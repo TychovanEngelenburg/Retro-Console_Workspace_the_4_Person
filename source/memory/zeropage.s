@@ -35,6 +35,25 @@ trigonometrySign:	.res 1
 buttons:		.res 1
 buttons_old:    .res 1
 
+; Menu and game mode selection
+menu_selection:     .res 1
+menu_selection_old: .res 1
+game_modes:         .res 1
+
+; Menu selection box drawing
+menu_box_x:      .res 1
+menu_box_y:      .res 1
+menu_box_right:  .res 1
+menu_box_bottom: .res 1
+menu_box_col:    .res 1
+menu_box_row:    .res 1
+menu_box_tile:   .res 1
+
+; Pause text background restoration
+paused_text_ptr:    .res 2
+paused_tile_backup: .res 6
+paused_text_index:  .res 1
+
 ; ==========================================
 ; ENEMY SYSTEM
 ; ==========================================

@@ -9,6 +9,33 @@
 .ifndef CONSTANTS_INC ; Include guard
 CONSTANTS_INC = 1
 
+; =============================
+; Selection menu
+; =============================
+    MODE_STANDARD   = %00000000
+    MODE_LAVAWALL   = %00000001
+
+    MENU_LIGHT_BLUE = $31
+    MENUBOX_WIDTH   = 26
+    MENUBOX_HEIGHT  = 7
+
+    MENUBOX1_X = 3
+    MENUBOX1_Y = 12
+    MENUBOX2_X = 3
+    MENUBOX2_Y = 21
+
+    MENUBOX_TILE = TILE_WALKABLE
+    MENUBOX_BLANK_TILE = TILE_EMPTY
+
+    SELECTED_MENU = 0
+    SELECTED_NEW_GAME = 1
+    SELECTED_GAME_MODES = 2
+
+    PAUSE_TEXT_X    = 13
+    PAUSE_TEXT_Y    = 14
+;
+
+
 
 ; =============================
 ; PPU Registers
