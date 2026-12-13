@@ -9,7 +9,7 @@
 .ifndef NMI_S
 NMI_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
 .include "game/gameplay/state_machine.s"
 .include "nes_lib/macros.inc"
 

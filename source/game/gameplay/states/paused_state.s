@@ -8,7 +8,7 @@
 .ifndef PAUSED_STATE_S
 PAUSED_STATE_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "game/constants_game.inc"
 .include "resources/resources.inc"
 .include "nes_lib/macros.inc"
 .include "nes_lib/hardware/input.s"

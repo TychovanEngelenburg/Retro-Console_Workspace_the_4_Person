@@ -12,7 +12,7 @@ RESET_S = 1
 .include "nes_lib/macros.inc"
 .include "resources/resources.inc"
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
 .include "game/level/map_logic.s"
 
 

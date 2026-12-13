@@ -8,7 +8,7 @@ TIMER_S = 1
 ; Tycho van E. 
 ; =============================
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
 
 .segment "ZEROPAGE"
     current_time: .res 16

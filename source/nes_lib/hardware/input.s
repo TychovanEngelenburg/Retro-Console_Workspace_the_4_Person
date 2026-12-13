@@ -13,14 +13,14 @@ INPUT_S = 1
         
         ; Ready input detection
         lda #1
-        sta CONTROLLER1     ; strobe on: the controller captures the button states
+        sta GAMEPAD_1     ; strobe on: the controller captures the button states
         sta buttons   ; Reset buttons to %00000001
 
         lsr a       ; Shift A right, its value is now %00000000
-        sta CONTROLLER1   ; Strobe off, buttons can now be read sequentially
+        sta GAMEPAD_1   ; Strobe off, buttons can now be read sequentially
 
         @read_input:
-            lda CONTROLLER1         ; next button arrives in bit 0
+            lda GAMEPAD_1         ; next button arrives in bit 0
             lsr a             ; shift bit 0 to carry
             rol buttons       ; shift carry into buttons
             bcc @read_input   ; if carry == 0

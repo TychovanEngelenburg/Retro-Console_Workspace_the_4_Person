@@ -4,7 +4,8 @@
 .ifndef MENU_UI_S
 MENU_UI_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
+.include "game/constants_game.inc"
 .include "nes_lib/macros.inc"
 
 .segment "CODE"

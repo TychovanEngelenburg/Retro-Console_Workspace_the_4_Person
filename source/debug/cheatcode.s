@@ -1,12 +1,12 @@
 .ifndef CHEATCODE_S
 CHEATCODE_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
 .include "nes_lib/hardware/input.s"
 .include "game/memory/zeropage.s"
 
 .segment "RODATA"
-
+    ; Constant defined here since cheatcode.s is a debug/developer tool.
     CODE_LENGTH = 9
     CheatCode:
         .byte BUTTON_UP

@@ -8,7 +8,7 @@
 .ifndef STATE_MACHINE_S
 STATE_MACHINE_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "nes_lib/constants_internal.inc"
 .include "game/gameplay/states/menu_state.s"
 .include "game/gameplay/states/playing_state.s"
 .include "game/gameplay/states/paused_state.s"

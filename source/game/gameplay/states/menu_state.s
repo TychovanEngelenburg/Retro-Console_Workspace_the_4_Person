@@ -8,7 +8,7 @@
 .ifndef MENU_STATE_S
 MENU_STATE_S = 1
 
-.include "nes_lib/constants/constants.inc"
+.include "game/constants_game.inc"
 .include "nes_lib/macros.inc"
 .include "nes_lib/hardware/input.s"
 .include "game/gameplay/gameplay.s"

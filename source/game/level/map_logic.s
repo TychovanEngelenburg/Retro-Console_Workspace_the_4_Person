@@ -8,7 +8,7 @@
 .ifndef MAP_LOGIC_S
 MAP_LOGIC_S = 1
 
-.include "nes_lib/constants/constants.inc" 
+.include "nes_lib/constants_internal.inc"
 
 .segment "ZEROPAGE"
     map_selected_addr: .res 2     ; 16 bit pointer to level definition 
