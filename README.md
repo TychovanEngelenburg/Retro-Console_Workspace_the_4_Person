@@ -52,7 +52,10 @@
 - Ismail Akçekaya
 - Dan Runiskovs
 
-### Research
+### Original game/inspiration
+- [Stephen "Snubby" Critoph](https://www.coolmathgames.com/0-worlds-hardest-game?variant=next)
+
+### NES Research
 - [NesHacker](https://www.youtube.com/@NesHacker)
 - [NesDev.org](https://www.nesdev.org/)
 - [Masswerk](https://www.masswerk.at/6502/6502_instruction_set.html)
@@ -61,3 +64,4 @@
 - [deepbluembedded](https://deepbluembedded.com/sine-lookup-table-generator-calculator/)
 - [FamiStudio](https://famistudio.org/)
 - [NexxtStudio](https://frankengraphics.itch.io/nexxt)
+
