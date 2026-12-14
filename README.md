@@ -1,4 +1,5 @@
 # World's Hardest Game
+### By The4Person
 
 ### Credits:
 - Georgi Georgiev
